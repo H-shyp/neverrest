@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NEVERREST App</title>
 <meta name="claude:search" content="Begleit-App für den NEVERREST Fitness-Tracker als installierbare Web-App. Sie verbindet sich per Web Bluetooth mit dem Tracker, zeigt Live-Puls, zeichnet Trainings auf und berechnet Erholung, Belastung und Schlaf aus Herzfrequenz, HRV und Bewegung. Dunkles App-Design mit Ringdiagrammen und Verlaufskurven, ähnlich bekannter Fitness-Tracker-Apps; ohne Hardware läuft ein Demo-Tracker.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0d1216">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,15 +21,15 @@
    COLOUR black ground, white ink, ice #9edcff for load, mint/amber/coral for recovery state, periwinkle for sleep
    TYPE   Inter Tight for numbers and titles, Inter for text
    LAYOUT phone column (max 460px) with bottom tab bar; on desktop the same column centred */
-:root{color-scheme:dark;--bg:#000;--s1:#0c0e11;--s2:#14171b;--line:rgba(255,255,255,.08);--ink:#f2f5f7;--mute:#8d979e;--ice:#9edcff;--good:#7fe7c0;--mid:#ffd36e;--low:#ff7d7d;--sleep:#b6c3ff;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#0d1216;--s1:#172027;--s2:#1f2930;--line:rgba(255,255,255,.08);--ink:#f2f5f7;--mute:#8d979e;--ice:#9edcff;--good:#7fe7c0;--mid:#ffd36e;--low:#ff7d7d;--sleep:#b6c3ff;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,#1a242c 0,#0d1216 420px,#0a0e11) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--ice);outline-offset:2px;border-radius:8px}
 .app{max-width:460px;margin:0 auto;min-height:100%;padding:calc(var(--sat) + 8px) 16px calc(96px + var(--sab));position:relative}
-@media(min-width:700px){body{background:radial-gradient(60% 50% at 50% 0%,#0b1a24,#000 70%)}.app{border-left:1px solid var(--line);border-right:1px solid var(--line);background:#000}}
+@media(min-width:700px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px}
 .brand{display:flex;align-items:center;gap:8px;font:800 14px "Inter Tight",Inter,sans-serif;letter-spacing:.14em}
 .brand svg{width:30px;height:19px}
@@ -65,7 +65,7 @@ h2{font:700 17px "Inter Tight",sans-serif;margin:0;letter-spacing:-.01em}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.full{width:100%}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(8,9,11,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:var(--sab)}
-.tabs nav{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabs nav{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:11px;color:#6d767c;min-height:58px}
 .tab.on{color:var(--ink)}.tab.on svg{stroke:var(--ice)}
 .seg{display:inline-grid;grid-auto-flow:column;background:var(--s2);border-radius:99px;padding:3px;border:1px solid var(--line)}
@@ -96,7 +96,102 @@ svg text{font:11px Inter,sans-serif;fill:#7b858c}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--sab));z-index:40;background:#14181c;border:1px solid rgba(158,220,255,.3);border-radius:99px;padding:10px 16px;font-size:14px;max-width:92vw}
 .skel{height:120px;border-radius:22px;background:linear-gradient(90deg,var(--s1),#14181c,var(--s1));background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.arc,.bar i{transition:none}.heart.b,.skel{animation:none}}
+.top2{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;height:54px}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2a3640,#1a2228);border:1px solid var(--line);display:grid;place-items:center;font:700 15px "Inter Tight";color:var(--ink)}.av svg{width:22px;height:14px}
+.datep{justify-self:center;display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:99px;padding:2px}
+.datep button{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}.datep button:disabled{opacity:.25}.datep svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.datep b{font:700 12px Inter;letter-spacing:.12em;padding:6px 12px;background:rgba(255,255,255,.08);border-radius:99px;min-width:86px;text-align:center}
+.batt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);height:38px;padding:0 4px}.batt svg{width:20px;height:20px}
+.wmk{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 14px;font:600 15px "Inter Tight";letter-spacing:.32em;color:#dfe6ea}.wmk svg{width:24px;height:15px}
+.hdials{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:18px}
+.hd{display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:18px;padding:4px 0}
+.hdr{position:relative;width:min(27vw,112px);aspect-ratio:1}.hdr svg{width:100%;height:100%;overflow:visible;display:block}
+.hdv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 clamp(22px,6.8vw,29px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.hdv small{font-size:.55em;margin-left:2px;font-weight:700}
+.hdl{font:700 11.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:#cfd6db}
+.coachc{position:relative;background:linear-gradient(180deg,#1d2830,#172027)}
+.ckb{flex:none;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:14px;color:var(--ink)}
+.tile{display:block;width:100%;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tt{display:flex;align-items:center;justify-content:space-between;font:700 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:#cfd6db}.tt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;color:var(--mute)}
+.okr{display:flex;align-items:center;gap:10px;margin-top:12px}.okr b{font:700 11px Inter;letter-spacing:.06em;display:block}
+.cb{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#000;font-weight:800;flex:none}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}.seg3 i{height:5px;border-radius:3px;background:rgba(255,255,255,.1)}
+.sec{font:800 24px "Inter Tight",sans-serif;margin:0 0 12px}
+.act{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.act b{font:700 13px Inter;letter-spacing:.1em}
+.acb{display:flex;align-items:center;gap:6px;min-width:86px;justify-content:center;padding:10px 10px;border-radius:10px;color:#0a0e11;font:800 17px "Inter Tight";font-variant-numeric:tabular-nums}.acb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.act-t{font-size:12px;color:var(--mute);text-align:right;line-height:1.35;font-variant-numeric:tabular-nums}
+.addact{width:100%;padding:12px;border-radius:14px;border:1px dashed rgba(255,255,255,.18);color:var(--ice);font-weight:600;font-size:14px}
+.dhead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:2px 0 4px}.dhead>b,.dnav b{font:700 13px Inter;letter-spacing:.14em;text-align:center}
+.dnav{display:flex;align-items:center;justify-content:center;gap:2px}.ib.sm{width:32px;height:32px}.ib.sm svg{width:16px;height:16px}
+.dring{margin:8px 0 18px}.dring .ring{width:min(76vw,280px)}
+.wm2{font:500 13px "Inter Tight";letter-spacing:.34em;color:#9aa6ae;margin-bottom:6px;padding-left:.34em}
+.contrib{position:relative;background:linear-gradient(180deg,#1f2a32,#172027);border:1px solid var(--line);border-radius:18px;padding:6px 14px 12px;margin-bottom:14px}
+.contrib::before{content:"";position:absolute;top:-8px;left:50%;width:14px;height:14px;background:#1f2a32;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.cr{display:grid;grid-template-columns:26px 1fr auto auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.ci svg{width:20px;height:20px;fill:none;stroke:#aeb8bf;stroke-width:1.6}
+.cl{font:700 11.5px Inter;letter-spacing:.08em;text-transform:uppercase;color:#e3e9ed;line-height:1.3}
+.cv{font:800 18px "Inter Tight";font-variant-numeric:tabular-nums;text-align:right;min-width:48px}
+.ar{font-size:11px;width:12px;text-align:center}
+.tri{display:flex;gap:3px}.tri i{width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;color:var(--mute)}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:4px;border-radius:2px;display:inline-block}
+.insight{border:1.5px solid transparent;background:linear-gradient(#172027,#172027) padding-box,linear-gradient(120deg,#9edcff,#b6c3ff 50%,#7fe7c0) border-box;border-radius:18px;padding:14px 16px;margin-bottom:16px}
+.insight p{margin:0;font-size:15px;line-height:1.5;color:#dfe6ea}
+.more{margin-top:10px;font:700 12px Inter;letter-spacing:.1em;color:#b6c3ff}
+.zrow{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--mute)}.zrow b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.zb{height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}.zb i{display:block;height:100%;border-radius:4px}
+.vbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.07);margin:10px 0 6px}.vbar span{position:absolute;top:0;bottom:0;background:rgba(127,231,192,.22);border-radius:4px}.vbar i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #0d1216}
+.pace .ruler{display:flex;align-items:flex-end;justify-content:space-between;height:46px;margin:10px 0 6px}.pace .ruler i{display:block;border-radius:1px}
+.hd2{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+
+.hero{position:relative;text-align:center;margin:0 -16px 14px;padding:6px 16px 18px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40px -20px auto;height:380px;background:radial-gradient(50% 50% at 50% 50%,var(--glow),transparent 70%);opacity:.28;pointer-events:none;transition:background .6s}
+.ring{position:relative;width:min(72vw,250px);aspect-ratio:1;margin:0 auto}
+.ring svg{width:100%;height:100%;display:block;overflow:visible}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .big{font:800 clamp(58px,19vw,78px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.ring .big small{font-size:.38em;font-weight:700;margin-left:2px;letter-spacing:0}
+.greet{font-size:13px;color:var(--mute);letter-spacing:.02em;margin:-2px 0 6px}
+.demo{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin:-4px 0 6px}.demo button{color:var(--ice);margin-left:auto}
+.ring .lab{font:700 12px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.state{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:14px;font-weight:600}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);margin:16px auto 0;max-width:360px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:10px 0;backdrop-filter:blur(8px)}
+.hstats div+div{border-left:1px solid var(--line)}
+.hstats div{text-align:center}.hstats b{display:block;font:700 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.hstats span{font-size:12px;color:var(--mute)}
+.mini{display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:24px;padding:16px 10px 14px;width:100%;text-align:center}
+.mini .rw{position:relative;width:96px;height:96px}.mini .rw .v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.mini svg{width:96px;height:96px;flex:none;overflow:visible}
+.mini .t{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.mini .v{font:800 30px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.mini .v small{font-size:14px;color:var(--mute);font-weight:600;margin-left:2px}
+.mini .s{font-size:12px;color:var(--mute)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;font-weight:600;color:var(--mute)}
+.chips button.on{background:var(--ink);color:#000;border-color:var(--ink)}
+.quote .v{font:800 44px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.quote .v small{font-size:18px;color:var(--mute);margin-left:4px;font-weight:600}
+.chg{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.rng{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 14px;background:rgba(255,255,255,.04);border-radius:12px;padding:3px}
+.rng button{padding:7px 0;border-radius:9px;font-size:13px;font-weight:700;color:var(--mute)}.rng button.on{background:rgba(255,255,255,.12);color:var(--ink)}
+.watch>button{display:grid;grid-template-columns:1fr 84px auto;gap:12px;align-items:center;width:100%;padding:12px 0;border-top:1px solid var(--line);text-align:left}.watch>button:first-child{border-top:0}
+.pillc{min-width:74px;text-align:center;padding:6px 8px;border-radius:9px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;color:#000}
+.gauge-v{font:800 40px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.cat .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.fr{padding:12px 0;border-top:1px solid var(--line)}.fr:first-of-type{border-top:0}
+.track{position:relative;height:8px;border-radius:5px;margin:9px 0 4px;background:linear-gradient(90deg,#7fe7c0,#c9e98a 30%,#ffd36e 60%,#ff7d7d)}
+.track i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #000;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.ttl{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.hr-ring .big{font-size:clamp(70px,23vw,96px)}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+.pulse{position:absolute;inset:14%;border-radius:50%;border:2px solid var(--glow);animation:pulse 1.2s ease-out infinite;pointer-events:none}
+.zl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:16px}
+.zl div{border-radius:10px;padding:7px 0 6px;text-align:center;font-size:11px;color:var(--mute);background:rgba(255,255,255,.04);border:1px solid transparent;transition:all .3s}
+.zl div b{display:block;font:700 13px "Inter Tight",sans-serif;color:var(--ink)}
+.zl div.on{color:#000;font-weight:600}.zl div.on b{color:#000}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:18px;padding:12px 10px}
+.sum b{display:block;font:800 24px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.sum span{font-size:11px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.fbar{height:6px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:6px;position:relative;overflow:hidden}.fbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;display:none}}
+@media (prefers-reduced-motion:reduce){.arc,.bar i,.hero::before{transition:none}.heart.b,.skel{animation:none}}
 </style>
 <script type="importmap">
 {"imports":{"preact":"https://cdn.jsdelivr.net/npm/preact@10.24.3/dist/preact.module.js","preact/hooks":"https://cdn.jsdelivr.net/npm/preact@10.24.3/hooks/dist/hooks.module.js","htm":"https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.module.js"}}
@@ -122,6 +217,7 @@ const nowMin = () => Math.floor(Date.now() / 60000);
 const today = () => dKey(new Date());
 const hm = t => { const d = new Date(t * 60000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const dur = m => `${Math.floor(m / 60)} h ${pad(Math.round(m % 60))} min`;
+const sdur = m => { m = Math.round(m); return `${Math.floor(m / 60)}:${pad(m % 60)}`; };
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const dayLabel = k => k === today() ? 'Heute' : k === addDays(today(), -1) ? 'Gestern' : `${WD[fromKey(k).getDay()]}, ${fromKey(k).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}`;
 const pctl = (arr, q) => { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1)))]; };
@@ -440,6 +536,9 @@ const lerpN = (a, b, k) => a + (b - a) * k;
 const P_ = {
   home: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
   moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', watch: 'M8 3h8l1 4H7zM8 21h8l1-4H7zM6 7h12v10H6z',
+  age: 'M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9s10 3 10 9', back: 'm15 18-6-6 6-6',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', clock: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', bed: 'M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5h.01',
+  wave: 'M2 12h4l2-6 4 12 3-8 2 2h5', pulse: 'M3 12h4l2-5 4 10 2-5h6', health: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM12 9v6M9 12h6',
   bt: 'm7 7 10 10-5 5V2l5 5L7 17', left: 'm15 18-6-6 6-6', right: 'm9 18 6-6-6-6', play: 'M7 5v14l12-7z', stop: 'M7 7h10v10H7z', sync: 'M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4',
   steps: 'M8 15c-2 0-3-2-3-5s1-6 3-6 3 3 3 6-1 5-3 5zM16 20c-2 0-3-2-3-5s1-6 3-6 3 3 3 6-1 5-3 5z', flame: 'M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-1 3-3 4-4 6-1-1-1-2-1-3-2 2-3 4-3 7a6 6 0 0 0 6 6z',
   bolt: 'M13 2 4 14h7l-1 8 9-12h-7z', wave: 'M2 12h4l2-6 4 12 2-6h8',
@@ -456,7 +555,7 @@ function Dial({ value, max = 100, color, label, unit = '' }) {
     <circle class="arc" cx="50" cy="50" r=${r} fill="none" stroke=${color} stroke-width="7" stroke-linecap="round" stroke-dasharray=${`${arc} ${C}`} stroke-dashoffset=${arc * (1 - k)} transform="rotate(135 50 50)"/></svg>
     <div class="v num" style=${{ color: value == null ? 'var(--mute)' : 'var(--ink)' }}>${value == null ? '–' : value}${value != null && unit ? html`<small>${unit}</small>` : ''}</div><div class="l">${label}</div></div>`;
 }
-function LineChart({ pts, h = 140, color = 'var(--ice)', yMin, yMax, labels, refLine }) {
+function LineChart({ pts, h = 140, color = 'var(--ice)', yMin, yMax, labels, refLine, area }) {
   const ref = useRef(), W = useW(ref); const L = 30, R = 6, T = 8, B = labels ? 20 : 6;
   const vals = pts.map(p => p.v).filter(v => v != null); if (!vals.length) return html`<div ref=${ref} class="fig mute sm" style=${{ height: h + 'px', display: 'grid', placeItems: 'center' }}>Noch keine Daten</div>`;
   const lo = yMin ?? Math.floor(Math.min(...vals) / 10) * 10, hi = yMax ?? (Math.ceil(Math.max(...vals) / 10) * 10 || lo + 10);
@@ -466,6 +565,8 @@ function LineChart({ pts, h = 140, color = 'var(--ice)', yMin, yMax, labels, ref
   return html`<div ref=${ref} class="fig"><svg width=${W} height=${h} viewBox=${`0 0 ${W} ${h}`}>
     ${ticks.map(v => html`<g><line x1=${L} x2=${W - R} y1=${y(v)} y2=${y(v)} stroke="rgba(255,255,255,.06)"/><text x=${L - 6} y=${y(v) + 4} text-anchor="end">${v}</text></g>`)}
     ${refLine != null && html`<line x1=${L} x2=${W - R} y1=${y(refLine)} y2=${y(refLine)} stroke=${color} stroke-dasharray="3 4" opacity=".5"/>`}
+    ${area && html`<defs><linearGradient id=${'a' + area.replace('#', '')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color=${area} stop-opacity=".35"/><stop offset="1" stop-color=${area} stop-opacity="0"/></linearGradient></defs>
+      ${d.split('M').filter(Boolean).map(seg => { const pts2 = seg.split('L'); const x0 = pts2[0].split(',')[0], x1 = pts2[pts2.length - 1].split(',')[0]; return html`<path d=${`M${seg}L${x1},${h - B}L${x0},${h - B}Z`} fill=${`url(#a${area.replace('#', '')})`}/>`; })}`}
     <path d=${d} fill="none" stroke=${color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     ${labels && labels.map(([i, t]) => html`<text x=${x(i)} y=${h - 4} text-anchor=${i === 0 ? 'start' : i >= pts.length - 1 ? 'end' : 'middle'}>${t}</text>`)}
   </svg></div>`;
@@ -474,9 +575,10 @@ function Bars({ data, h = 130, color, max, goal, fmt = v => v }) {
   const ref = useRef(), W = useW(ref); const T = 18, B = 20, gap = data.length > 14 ? 3 : 6; const bw = (W - gap * (data.length - 1)) / data.length;
   const hi = max ?? Math.max(1, ...data.map(d => d.v || 0), goal || 0) * 1.12; const y = v => T + (h - T - B) * (1 - v / hi);
   return html`<div ref=${ref} class="fig"><svg width=${W} height=${h} viewBox=${`0 0 ${W} ${h}`}>
+    <defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
     ${goal && html`<line x1="0" x2=${W} y1=${y(goal)} y2=${y(goal)} stroke="rgba(255,255,255,.3)" stroke-dasharray="3 4"/>`}
     ${data.map((d, i) => { const x = i * (bw + gap), v = d.v || 0, c = typeof color === 'function' ? color(d.v) : color; return html`<g>
-      ${d.v == null ? html`<rect x=${x} y=${h - B - 3} width=${bw} height="3" rx="1.5" fill="rgba(255,255,255,.12)"/>` : html`<rect x=${x} y=${y(v)} width=${bw} height=${Math.max(2, h - B - y(v))} rx=${Math.min(5, bw / 2)} fill=${c}/>`}
+      ${d.v == null ? html`<rect x=${x} y=${h - B - 3} width=${bw} height="3" rx="1.5" fill="rgba(255,255,255,.12)"/>` : html`<rect x=${x} y=${y(v)} width=${bw} height=${Math.max(2, h - B - y(v))} rx=${Math.min(6, bw / 2)} fill=${c} opacity=${i === data.length - 1 ? 1 : .62} style=${i === data.length - 1 ? { filter: `drop-shadow(0 0 8px ${c})` } : null}/><rect x=${x} y=${y(v)} width=${bw} height=${Math.max(2, h - B - y(v))} rx=${Math.min(6, bw / 2)} fill="url(#shade)"/>`}
       ${data.length <= 10 && d.v != null && html`<text x=${x + bw / 2} y=${y(v) - 5} text-anchor="middle" fill="#cfd6db">${fmt(d.v)}</text>`}
       ${(data.length <= 10 || i % 5 === 0 || i === data.length - 1) && html`<text x=${x + bw / 2} y=${h - 5} text-anchor="middle">${d.l}</text>`}</g>`; })}
   </svg></div>`;
@@ -499,41 +601,186 @@ function DayNav({ k, set }) {
   return html`<div class="daynav"><button class="ib" onClick=${() => set(addDays(k, -1))} aria-label="Vorheriger Tag"><${Ic} n="left"/></button>
     <b>${dayLabel(k)}</b><button class="ib" disabled=${k >= today()} onClick=${() => set(addDays(k, 1))} aria-label="Nächster Tag"><${Ic} n="right"/></button></div>`;
 }
+function useCount(v) { const [n, setN] = useState(0); useEffect(() => { if (v == null) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(v); return; } let raf, t0; const step = t => { t0 ??= t; const p = clamp((t - t0) / 1100); setN(Math.round(v * (1 - (1 - p) ** 3))); if (p < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf); }, [v]); return v == null ? null : n; }
+function BigRing({ value, color, label = 'Erholung', unit = '%', max = 100, mark, target }) {
+  const r = 104, C = 2 * Math.PI * r, k = value == null ? 0 : clamp(value / max), shown = useCount(value);
+  const ea = k * 2 * Math.PI - Math.PI / 2, ex = 120 + Math.cos(ea) * r, ey = 120 + Math.sin(ea) * r;
+  const id = 'g' + String(color).replace(/[^a-z0-9]/gi, '');
+  return html`<div class="ring"><svg viewBox="0 0 240 240" role="img" aria-label=${`${label}: ${value == null ? 'noch keine Daten' : value + ' ' + unit}`}>
+    <defs><linearGradient id=${id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color=${color} stop-opacity=".55"/><stop offset="1" stop-color=${color}/></linearGradient>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <circle cx="120" cy="120" r=${r} fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16"/>
+    ${Array.from({ length: 60 }, (_, i) => { const a = i / 60 * 2 * Math.PI - Math.PI / 2, r1 = 84, r2 = i % 5 ? 87 : 90; return html`<line x1=${120 + Math.cos(a) * r1} y1=${120 + Math.sin(a) * r1} x2=${120 + Math.cos(a) * r2} y2=${120 + Math.sin(a) * r2} stroke="rgba(255,255,255,.14)" stroke-width="1"/>`; })}
+    <circle class="arc" cx="120" cy="120" r=${r} fill="none" stroke=${`url(#${id})`} stroke-width="16" stroke-linecap="round" stroke-dasharray=${C} stroke-dashoffset=${C * (1 - k)} transform="rotate(-90 120 120)" filter="url(#glow)"/>
+    ${value != null && html`<circle cx=${ex} cy=${ey} r="11" fill="#fff" opacity=".95" style=${{ filter: `drop-shadow(0 0 8px ${color})` }}/><circle cx=${ex} cy=${ey} r="5" fill=${color}/>`}
+    ${target && (() => { const rr = 120 - 4, a0 = target[0] / max * 2 * Math.PI - Math.PI / 2, a1 = target[1] / max * 2 * Math.PI - Math.PI / 2;
+      return html`<path d=${`M${120 + Math.cos(a0) * rr},${120 + Math.sin(a0) * rr} A${rr} ${rr} 0 0 1 ${120 + Math.cos(a1) * rr},${120 + Math.sin(a1) * rr}`} fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/>`; })()}</svg>
+    <div class="c">${mark && html`<div class="wm2">NEVERREST</div>`}<div class="big" style=${{ color: value == null ? 'var(--mute)' : 'var(--ink)' }}>${value == null ? '–' : shown}${value != null && unit && html`<small>${unit}</small>`}</div><div class="lab">${label}</div></div></div>`;
+}
+function MiniCard({ title, value, unit, max = 100, color, sub, onClick }) {
+  const r = 40, C = 2 * Math.PI * r, k = value == null ? 0 : clamp(value / max), shown = useCount(value);
+  return html`<button class="mini" onClick=${onClick} aria-label=${`${title}: ${value ?? 'keine Daten'}${unit || ''}`}>
+    <div class="rw"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r=${r} fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/>
+      <circle class="arc" cx="48" cy="48" r=${r} fill="none" stroke=${color} stroke-width="8" stroke-linecap="round" stroke-dasharray=${C} stroke-dashoffset=${C * (1 - k)} transform="rotate(-90 48 48)" style=${{ filter: `drop-shadow(0 0 6px ${color})` }}/></svg>
+      <div class="v">${value == null ? '–' : shown}${value != null && unit ? html`<small>${unit}</small>` : ''}</div></div>
+    <div class="t">${title}</div><div class="s">${sub}</div></button>`;
+}
+const recState = r => r == null ? ['Kalibrierung läuft', 'var(--mute)'] : r >= 67 ? ['Bereit für Leistung', 'var(--good)'] : r >= 34 ? ['Moderat belastbar', 'var(--mid)'] : ['Heute erholen', 'var(--low)'];
+const GLOW = { 'var(--good)': '#7fe7c0', 'var(--mid)': '#ffd36e', 'var(--low)': '#ff7d7d', 'var(--mute)': '#9edcff' };
+
+// ───────────────────────── home: three dials, each opens its own analysis page
+const shortDay = k => k === today() ? 'HEUTE' : k === addDays(today(), -1) ? 'GESTERN' : `${WD[fromKey(k).getDay()]} ${fromKey(k).getDate()}.${fromKey(k).getMonth() + 1}.`.toUpperCase();
+const hmm = m => { m = Math.round(m || 0); return `${Math.floor(m / 60)}:${pad(m % 60)}`; };
+function HomeDial({ value, max = 100, color, label, unit, onClick }) {
+  const r = 40, C = 2 * Math.PI * r, k = value == null ? 0 : clamp(value / max), shown = useCount(value);
+  return html`<button class="hd" onClick=${onClick} aria-label=${`${label}: ${value ?? 'keine Daten'}${unit || ''}, Details öffnen`}>
+    <div class="hdr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r=${r} fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/>
+      <circle class="arc" cx="50" cy="50" r=${r} fill="none" stroke=${color} stroke-width="7" stroke-linecap="round" stroke-dasharray=${C} stroke-dashoffset=${C * (1 - k)} transform="rotate(-90 50 50)" style=${{ filter: `drop-shadow(0 0 5px ${color}99)` }}/></svg>
+      <div class="hdv">${value == null ? '–' : shown}${value != null && unit && html`<small>${unit}</small>`}</div></div>
+    <div class="hdl">${label}</div></button>`;
+}
+function vitals(D) {
+  const out = [];
+  if (D.sleep?.hrv && D.baseHrv) out.push({ id: 'hrv', label: 'HRV', unit: 'ms', v: D.sleep.hrv, lo: Math.round(D.baseHrv * 0.8), hi: Math.round(D.baseHrv * 1.25) });
+  if (D.sleep?.restHr && D.baseRhr) out.push({ id: 'rhr', label: 'Ruhepuls', unit: 'bpm', v: D.sleep.restHr, lo: D.baseRhr - 5, hi: D.baseRhr + 5 });
+  if (D.sleep) out.push({ id: 'sl', label: 'Schlafdauer', unit: 'h', v: Math.round(D.sleep.asleep / 6) / 10, lo: 6, hi: 10, dec: 1 });
+  out.forEach(x => x.ok = x.v >= x.lo && x.v <= x.hi);
+  return out;
+}
+function stressOf(s, D, P) {
+  const hr = s.conn === 'on' && s.hr ? s.hr : [...D.buckets].reverse().find(b => b.hr != null)?.hr;
+  if (!hr) return null; return Math.round(clamp((hr - D.rest) / (P.max * 0.3)) * 30) / 10;
+}
 function Today({ k, setK, go }) {
   const s = useStore(), D = useDay(k, k === today() ? s.ver : 0);
-  if (!D) return html`<${DayNav} k=${k} set=${setK}/><div class="skel"></div>`;
-  const P = derived(), stepPct = clamp(D.steps / profile.stepGoal);
+  if (!D) return html`<div class="skel" style="height:420px"></div>`;
+  const P = derived(), rc = GLOW[recColor(D.recovery)], V = vitals(D), okN = V.filter(x => x.ok).length, st = k === today() ? stressOf(s, D, P) : null;
+  const stL = st == null ? '–' : st < 1 ? 'Niedrig' : st < 2 ? 'Mittel' : 'Hoch', stC = st == null ? '#8d979e' : st < 1 ? '#7fe7c0' : st < 2 ? '#ffd36e' : '#ff7d7d';
   const hrPts = D.buckets.map(b => ({ v: b.hr == null ? null : Math.round(b.hr) }));
+  const sl = D.sleep;
   return html`
-    <${DayNav} k=${k} set=${setK}/>
-    <div class="dials">
-      <${Dial} value=${D.recovery} color=${recColor(D.recovery)} label="Erholung" unit="%"/>
-      <${Dial} value=${D.hasData ? D.load : null} color="var(--ice)" label="Belastung"/>
-      <${Dial} value=${D.sleepScore} color="var(--sleep)" label="Schlaf" unit="%"/>
+    <div class="wmk"><${Mark}/><span>NEVERREST</span></div>
+    <div class="hdials">
+      <${HomeDial} value=${D.sleepScore} color="#b6c3ff" label="Schlaf" unit="%" onClick=${() => go('d-sleep')}/>
+      <${HomeDial} value=${D.recovery} color=${rc} label="Erholung" unit="%" onClick=${() => go('d-rec')}/>
+      <${HomeDial} value=${D.hasData ? D.load : null} color="#9edcff" label="Belastung" onClick=${() => go('d-strain')}/>
     </div>
+    <div class="card coachc"><div class="row" style="align-items:flex-start"><div><b style="font-size:16px">${recState(D.recovery)[0]}</b><p class="sm" style="margin:6px 0 0;color:#cdd5db;line-height:1.5">${coach(D)}</p></div>
+      <span class="ckb" aria-hidden="true">✓</span></div></div>
+    <div class="grid2" style="margin-bottom:22px">
+      <button class="tile" onClick=${() => go('health')}><div class="tt">Vitalwerte<${Ic} n="right"/></div>
+        ${V.length ? html`<div class="okr"><span class="cb" style=${{ background: okN === V.length ? '#7fe7c0' : '#ffd36e' }}>${okN === V.length ? '✓' : '!'}</span><div><b style=${{ color: okN === V.length ? '#7fe7c0' : '#ffd36e' }}>${okN === V.length ? 'IM NORMALBEREICH' : 'AUFFÄLLIG'}</b><div class="xs mute">${okN}/${V.length} Messwerte</div></div></div>` : html`<div class="xs mute" style="margin-top:12px">Noch keine Nachtdaten</div>`}</button>
+      <button class="tile" onClick=${() => go('live')}><div class="tt">Stress<${Ic} n="right"/></div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:10px"><span class="num" style=${{ fontSize: '26px', color: stC }}>${st == null ? '–' : de(st, 1)}</span><span class="xs mute">${stL}</span></div>
+        <div class="seg3">${[0, 1, 2].map(i => html`<i style=${st != null && st >= i ? { background: stC } : null}></i>`)}</div></button>
+    </div>
+    <h2 class="sec">Mein Tag</h2>
     ${k === today() && html`<${BioCard} go=${go}/>`}
-    <div class="card"><div class="row" style="margin-bottom:8px"><h2>Tagesbericht</h2><span class="xs mute">Schätzung</span></div><p class="coach" style="margin:0">${coach(D)}</p></div>
-    <div class="card">
-      <div class="row"><h2>Belastung</h2><span class="num" style="font-size:22px">${D.load}<span class="mute sm"> / 100</span></span></div>
-      <div style="position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.08);margin:14px 0 6px">
-        <div style=${{ position: 'absolute', left: D.target[0] + '%', width: (D.target[1] - D.target[0]) + '%', top: 0, bottom: 0, background: 'rgba(158,220,255,.22)', borderRadius: '6px' }}></div>
-        <div style=${{ position: 'absolute', left: 0, width: D.load + '%', top: 0, bottom: 0, background: 'var(--ice)', borderRadius: '6px', transition: 'width .8s' }}></div></div>
-      <div class="xs mute">Zielbereich ${D.target[0]}–${D.target[1]} aus deiner Erholung</div>
-    </div>
-    <div class="card"><div class="row"><h2>Herzfrequenz</h2><span class="sm mute">Ruhe ${D.rest} · Max ${D.maxHr ?? '–'}</span></div>
-      <div style="margin-top:10px"><${LineChart} pts=${hrPts} color="var(--low)" labels=${[[0, '0'], [36, '6'], [72, '12'], [108, '18']].filter(([i]) => i < hrPts.length)}/></div></div>
+    <div class="card"><div class="tt" style="margin-bottom:10px">Heutige Aktivitäten</div>
+      ${sl && html`<button class="act" onClick=${() => go('d-sleep')}><span class="acb" style="background:#b6c3ff"><${Ic} n="moon"/>${hmm(sl.asleep)}</span><b>SCHLAF</b><span class="act-t">${hm(sl.start)}<br/>${hm(sl.end)}</span></button>`}
+      ${D.workouts.map(w => html`<button class="act" onClick=${() => go('d-strain')}><span class="acb" style="background:#9edcff"><${Ic} n="bolt"/>${w.load}</span><b>${w.type.toUpperCase()}</b><span class="act-t">${hm(w.start)}<br/>${hm(w.end)}</span></button>`)}
+      ${!sl && !D.workouts.length && html`<p class="sm mute" style="margin:0 0 8px">Noch nichts aufgezeichnet.</p>`}
+      ${k === today() && html`<button class="addact" onClick=${() => go('live')}>+ Training starten</button>`}</div>
+    <div class="card"><div class="row"><span class="tt">Herzfrequenz</span><span class="xs mute">Ruhe ${D.rest} · Max ${D.maxHr ?? '–'}</span></div>
+      <div style="margin-top:10px"><${LineChart} pts=${hrPts} color="#ff7d7d" area="#ff7d7d" labels=${[[0, '0'], [36, '6'], [72, '12'], [108, '18']].filter(([i]) => i < hrPts.length)}/></div></div>
     <div class="grid2">
-      <div class="stat"><div class="k"><${Ic} n="steps"/>Schritte</div><div class="n">${de(D.steps)}</div><div class="bar"><i style=${{ width: stepPct * 100 + '%', background: 'var(--ice)' }}></i></div><div class="xs mute" style="margin-top:6px">Ziel ${de(profile.stepGoal)}</div></div>
-      <div class="stat"><div class="k"><${Ic} n="flame"/>Kalorien</div><div class="n">${de(D.kcal)}<small>kcal</small></div><div class="xs mute" style="margin-top:6px">geschätzt, inkl. Grundumsatz</div></div>
-      <div class="stat"><div class="k"><${Ic} n="heart"/>Ruhepuls</div><div class="n">${D.sleep?.restHr ?? D.rest}<small>bpm</small></div><div class="xs mute" style="margin-top:6px">${D.baseRhr ? `Ø 7 Tage ${D.baseRhr}` : 'Basis wird ermittelt'}</div></div>
-      <div class="stat"><div class="k"><${Ic} n="wave"/>HRV</div><div class="n">${D.sleep?.hrv ?? '–'}<small>ms</small></div><div class="xs mute" style="margin-top:6px">${D.baseHrv ? `Ø 7 Tage ${D.baseHrv} ms` : 'RMSSD im Schlaf'}</div></div>
-    </div>
-    <div class="card" style="margin-top:12px"><div class="row"><h2>Aktivität</h2><span class="sm mute">${D.active} aktive Min.</span></div>
-      <div style="display:flex;height:10px;border-radius:6px;overflow:hidden;margin:12px 0 8px;background:rgba(255,255,255,.06)">${D.zones.map((z, i) => html`<div style=${{ width: (z / Math.max(1, D.zones.reduce((a, b) => a + b, 0))) * 100 + '%', background: ZCOL[i] }}></div>`)}</div>
-      <div class="row xs mute">${D.zones.map((z, i) => html`<span>Z${i + 1} ${z}′</span>`)}</div>
-      ${D.workouts.length ? html`<div class="list" style="margin-top:10px">${D.workouts.map(w => html`<div><span class="chip"><${Ic} n="bolt"/></span><div style="flex:1"><b>${w.type}</b><div class="xs mute">${hm(w.start)}–${hm(w.end)} · Ø ${w.avg} bpm · ${w.kcal} kcal</div></div><span class="num" style="color:var(--ice)">${w.load}</span></div>`)}</div>`
-        : html`<p class="sm mute" style="margin:10px 0 0">Keine Trainings aufgezeichnet. <button style="color:var(--ice)" onClick=${() => go('live')}>Training starten</button></p>`}
+      <div class="tile"><div class="tt">Schritte</div><div class="num" style="font-size:26px;margin-top:8px">${de(D.steps)}</div><div class="bar"><i style=${{ width: clamp(D.steps / profile.stepGoal) * 100 + '%', background: '#9edcff' }}></i></div><div class="xs mute">Ziel ${de(profile.stepGoal)}</div></div>
+      <div class="tile"><div class="tt">Kalorien</div><div class="num" style="font-size:26px;margin-top:8px">${de(D.kcal)}</div><div class="xs mute" style="margin-top:8px">kcal, geschätzt</div></div>
     </div>`;
+}
+
+// ───────────────────────── analysis pages (sleep / recovery / load)
+function useBase(k, ver) {
+  const [b, setB] = useState(null);
+  useEffect(() => { let on = true; (async () => { const xs = []; for (let i = 1; i <= 7; i++) xs.push(await dayFull(addDays(k, -i))); on && setB(xs.filter(x => x.hasData)); })(); return () => { on = false; }; }, [k, ver]);
+  return b;
+}
+const arrow = (cur, base, higherGood) => { if (cur == null || base == null || !base) return null; const d = (cur - base) / base;
+  if (Math.abs(d) < 0.03) return { up: d >= 0, c: '#8d979e' }; return { up: d > 0, c: (higherGood ? d > 0 : d < 0) ? '#7fe7c0' : '#ff9a3d' }; };
+const tri = (v, a, b) => v == null ? null : v < a ? 0 : v < b ? 1 : 2;
+const TRI = ['#ff9a3d', '#c9cfd4', '#7fe7c0'];
+const todMin = t => { const d = new Date(t * 60000); let m = d.getHours() * 60 + d.getMinutes(); if (m < 720) m += 1440; return m; };
+function Contrib({ rows, legend }) {
+  return html`<div class="contrib">
+    ${rows.map(r => html`<div class="cr"><span class="ci"><${Ic} n=${r.icon}/></span><span class="cl">${r.label}</span>
+      ${r.tri !== undefined && html`<span class="tri">${[0, 1, 2].map(i => html`<i style=${i === r.tri ? { background: TRI[i], boxShadow: `0 0 6px ${TRI[i]}` } : null}></i>`)}</span>`}
+      <b class="cv">${r.value}</b>${r.tri === undefined && html`<span class="ar" style=${{ color: r.arrow ? r.arrow.c : '#5c656c' }}>${r.arrow ? (r.arrow.up ? '▲' : '▼') : '•'}</span>`}</div>`)}
+    <div class="legend">${legend}</div></div>`;
+}
+const LEG3 = html`<span><i style="background:#ff9a3d"></i>Ungenügend</span><span><i style="background:#c9cfd4"></i>Ausreichend</span><span><i style="background:#7fe7c0"></i>Optimal</span>`;
+const LEGA = html`<span><b style="color:#7fe7c0">▲</b><b style="color:#ff9a3d">▼</b> <b style="color:var(--ink)">Heute</b> vs. vorherige 7 Tage</span>`;
+function Detail({ kind, k, setK, go }) {
+  const s = useStore(), D = useDay(k, k === today() ? s.ver : 0), base = useBase(k, k === today() ? Math.floor(s.ver / 30) : 0), [info, setInfo] = useState(false);
+  const head = html`<div class="dhead"><button class="ib" onClick=${() => go('today')} aria-label="Zurück"><${Ic} n="left"/></button>
+    <div class="dnav"><button class="ib sm" onClick=${() => setK(addDays(k, -1))} aria-label="Vorheriger Tag"><${Ic} n="left"/></button><b>${shortDay(k)}</b><button class="ib sm" disabled=${k >= today()} onClick=${() => setK(addDays(k, 1))} aria-label="Nächster Tag"><${Ic} n="right"/></button></div>
+    <button class="ib" onClick=${() => setInfo(!info)} aria-label="Erklärung" aria-expanded=${info}><${Ic} n="info"/></button></div>`;
+  if (!D || !base) return html`${head}<div class="skel" style="height:360px"></div>`;
+  const avg = f => { const v = base.map(f).filter(x => x != null); return v.length ? mean(v) : null; };
+  let ring, rows, legend = LEGA, text, link, more, about;
+  if (kind === 'sleep') {
+    const sl = D.sleep;
+    about = 'Die Schlafleistung vergleicht, wie lange du geschlafen hast, mit deinem Bedarf (Schlafziel plus Zuschlag nach harten Tagen) und rechnet die Effizienz ein.';
+    if (!sl) { ring = html`<${BigRing} value=${null} color="#b6c3ff" label="Schlafleistung" mark/>`; rows = []; text = 'Für die Nacht vor diesem Tag wurde kein Schlaf erkannt. Trag den Tracker auch nachts.'; link = null; more = null; }
+    else {
+      const prevStarts = base.map(x => x.sleep?.start).filter(Boolean);
+      const cons = prevStarts.length ? Math.round(clamp(1 - Math.abs(todMin(sl.start) - mean(prevStarts.map(todMin))) / 120) * 100) : null;
+      const hrs = Math.round(sl.asleep / D.need * 100), eff = Math.round(sl.eff * 100), restf = Math.round((sl.deep + sl.rem) / Math.max(1, sl.asleep) * 100);
+      rows = [
+        { icon: 'clock', label: 'Stunden vs. Bedarf', value: hrs + ' %', tri: tri(hrs, 70, 85) },
+        { icon: 'moon', label: 'Schlafregelmäßigkeit', value: cons == null ? '–' : cons + ' %', tri: tri(cons, 60, 80) },
+        { icon: 'bed', label: 'Schlafeffizienz', value: eff + ' %', tri: tri(eff, 80, 90) },
+        { icon: 'wave', label: 'Tief- & REM-Anteil', value: restf + ' %', tri: tri(restf, 30, 40) }];
+      legend = LEG3;
+      const weak = rows.filter(r => r.tri != null).sort((a, b) => a.tri - b.tri)[0];
+      text = `Deine Schlafleistung ist ${D.sleepScore >= 85 ? 'optimal' : D.sleepScore >= 70 ? 'ausreichend, kann aber noch besser werden' : 'zu niedrig'}. ` + (weak && weak.tri < 2 ? `Am meisten bringt dir gerade: ${weak.label}.` : 'Alle Faktoren sind im optimalen Bereich.');
+      ring = html`<${BigRing} value=${D.sleepScore} color="#b6c3ff" label="Schlafleistung" mark/>`; link = 'Mehr zu deinem Schlaf';
+      more = html`<${SleepMore} k=${k} D=${D}/>`;
+    }
+  } else if (kind === 'rec') {
+    about = 'Die Erholung vergleicht deine HRV und deinen Ruhepuls der letzten Nacht mit deinem eigenen Durchschnitt und rechnet den Schlaf ein. Braucht 3 Nächte zum Kalibrieren.';
+    const sl = D.sleep, aSl = avg(x => x.sleep?.asleep), aSc = avg(x => x.sleepScore);
+    rows = [
+      { icon: 'wave', label: 'Herzfrequenzvariabilität', value: sl?.hrv ?? '–', arrow: arrow(sl?.hrv, D.baseHrv, true) },
+      { icon: 'heart', label: 'Ruheherzfrequenz', value: sl?.restHr ?? '–', arrow: arrow(sl?.restHr, D.baseRhr, false) },
+      { icon: 'clock', label: 'Schlafdauer', value: sl ? hmm(sl.asleep) : '–', arrow: arrow(sl?.asleep, aSl, true) },
+      { icon: 'moon', label: 'Schlafleistung', value: D.sleepScore == null ? '–' : D.sleepScore + ' %', arrow: arrow(D.sleepScore, aSc, true) }];
+    const hA = arrow(sl?.hrv, D.baseHrv, true), rA = arrow(sl?.restHr, D.baseRhr, false);
+    text = D.recovery == null ? `Die Erholung kalibriert sich noch (${Math.min(D.calib, 3)} von 3 Nächten).` : `Deine HRV ist ${!hA || hA.c === '#8d979e' ? 'typisch' : hA.up ? 'erhöht' : 'gesenkt'}, dein Ruhepuls ${!rA || rA.c === '#8d979e' ? 'typisch' : rA.up ? 'erhöht' : 'gesenkt'}. ` + (D.recovery >= 67 ? 'Dein Körper ist bereit für eine fordernde Einheit.' : D.recovery >= 34 ? 'Trainiere heute moderat.' : 'Heute zählt Regeneration mehr als Intensität.');
+    ring = html`<${BigRing} value=${D.recovery} color=${GLOW[recColor(D.recovery)]} label="Erholung" mark/>`; link = 'Mehr zu deiner Erholung';
+    const ser = [...base].reverse().concat([D]);
+    more = html`<div class="card"><div class="row"><span class="tt">HRV · 8 Nächte</span><span class="xs mute">ms</span></div><div style="margin-top:8px"><${LineChart} pts=${ser.map(x => ({ v: x.sleep?.hrv ?? null }))} color="#7fe7c0" area="#7fe7c0" h=${130}/></div></div>
+      <div class="card"><div class="row"><span class="tt">Ruhepuls · 8 Nächte</span><span class="xs mute">bpm</span></div><div style="margin-top:8px"><${LineChart} pts=${ser.map(x => ({ v: x.sleep?.restHr ?? null }))} color="#ff9d9d" area="#ff9d9d" h=${130}/></div></div>`;
+  } else {
+    about = 'Die Belastung zählt, wie lange und wie hoch dein Puls über dem Ruhepuls lag (TRIMP), und bildet das auf 0–100 ab. Der Zielbereich richtet sich nach deiner Erholung.';
+    const z13 = D.zones[0] + D.zones[1] + D.zones[2], z45 = D.zones[3] + D.zones[4];
+    rows = [
+      { icon: 'heart', label: 'Herzfrequenzzonen 1–3', value: hmm(z13), arrow: arrow(z13, avg(x => x.zones[0] + x.zones[1] + x.zones[2]), true) },
+      { icon: 'heart', label: 'Herzfrequenzzonen 4–5', value: hmm(z45), arrow: arrow(z45, avg(x => x.zones[3] + x.zones[4]), true) },
+      { icon: 'bolt', label: 'Aktive Minuten', value: D.active, arrow: arrow(D.active, avg(x => x.active), true) },
+      { icon: 'steps', label: 'Schritte', value: de(D.steps), arrow: arrow(D.steps, avg(x => x.steps), true) }];
+    text = `Deine Belastung liegt bei ${D.load}, das gilt als ${D.load < 34 ? 'leicht' : D.load < 67 ? 'mittel' : 'hoch'}. Empfohlen für heute: ${D.target[0]}–${D.target[1]}. ` + (D.load < D.target[0] ? 'Da ist noch Luft nach oben.' : D.load > D.target[1] ? 'Du bist über dem Ziel, gönn dir jetzt Ruhe.' : 'Du liegst genau im Zielbereich.');
+    ring = html`<${BigRing} value=${D.hasData ? D.load : null} color="#9edcff" label="Tagesbelastung" unit="" mark target=${D.target}/>`; link = 'Mehr zu deiner Belastung';
+    const hrPts = D.buckets.map(b => ({ v: b.hr == null ? null : Math.round(b.hr) })), zt = Math.max(1, D.zones.reduce((a, b) => a + b, 0));
+    more = html`<div class="card"><div class="row"><span class="tt">Zeit in Zonen</span><span class="xs mute">${D.active} aktive Min.</span></div>
+        ${D.zones.map((z, i) => html`<div class="zrow"><span>Zone ${i + 1}</span><div class="zb"><i style=${{ width: z / zt * 100 + '%', background: ZCOL[i] }}></i></div><b>${hmm(z)}</b></div>`)}</div>
+      <div class="card"><div class="row"><span class="tt">Herzfrequenz</span><span class="xs mute">Ruhe ${D.rest} · Max ${D.maxHr ?? '–'}</span></div><div style="margin-top:10px"><${LineChart} pts=${hrPts} color="#9edcff" area="#9edcff" labels=${[[0, '0'], [36, '6'], [72, '12'], [108, '18']].filter(([i]) => i < hrPts.length)}/></div></div>
+      ${D.workouts.length > 0 && html`<div class="card"><span class="tt">Trainings</span>${D.workouts.map(w => html`<div class="act" style="cursor:default"><span class="acb" style="background:#9edcff"><${Ic} n="bolt"/>${w.load}</span><b>${w.type.toUpperCase()}</b><span class="act-t">Ø ${w.avg} bpm<br/>${w.kcal} kcal</span></div>`)}</div>`}`;
+  }
+  return html`${head}
+    ${info && html`<div class="note" style="margin-top:4px">${about}</div>`}
+    <div class="dring">${ring}</div>
+    ${rows.length > 0 && html`<${Contrib} rows=${rows} legend=${legend}/>`}
+    <div class="insight"><p>${text}</p>${link && html`<button class="more" onClick=${() => document.getElementById('more')?.scrollIntoView({ behavior: 'smooth' })}>${link.toUpperCase()} →</button>`}</div>
+    <div id="more" style="scroll-margin-top:12px">${more}</div>`;
+}
+function SleepMore({ k, D }) {
+  const s = useStore(), [week, setWeek] = useState([]), sl = D.sleep;
+  useEffect(() => { (async () => { const out = []; for (let i = 6; i >= 0; i--) { const x = await daySummary(addDays(k, -i)); out.push({ l: WD[fromKey(x.key).getDay()], v: x.sleep ? Math.round(x.sleep.asleep / 6) / 10 : null }); } setWeek(out); })(); }, [k, s.ver]);
+  return html`<div class="card"><div class="row"><span class="tt">Schlafphasen</span><span class="xs mute">geschätzt</span></div><div style="margin-top:10px"><${Hypno} sl=${sl}/></div>
+      <div class="grid2" style="margin-top:10px">${[['Tief', sl.deep, '#5f6fd6'], ['Leicht', sl.light, '#9aa8ff'], ['REM', sl.rem, '#c9b8ff'], ['Wach', sl.awake, '#ff9d9d']].map(([l, m, c]) => html`
+        <div><div class="xs mute" style="display:flex;align-items:center;gap:6px"><i style=${{ width: '8px', height: '8px', borderRadius: '50%', background: c }}></i>${l}</div><div class="num" style="font-size:18px">${hmm(m)} <span class="xs mute">${Math.round(m / sl.inBed * 100)} %</span></div></div>`)}</div></div>
+    <div class="card">${[['Eingeschlafen', hm(sl.start)], ['Aufgewacht', hm(sl.end)], ['Im Bett', hmm(sl.inBed) + ' h'], ['Wachphasen', sl.wakeups], ['Ruhepuls', sl.restHr + ' bpm'], ['HRV', sl.hrv ? sl.hrv + ' ms' : '–']].map(([a, b]) => html`<div class="kv"><span>${a}</span><span class="num">${b}</span></div>`)}</div>
+    <div class="card"><div class="row"><span class="tt">Letzte 7 Nächte</span><span class="xs mute">Stunden</span></div><div style="margin-top:8px"><${Bars} data=${week} color="#b6c3ff" goal=${profile.sleepGoal} fmt=${v => de(v, 1)}/></div></div>`;
 }
 
 const TYPES = ['Laufen', 'Rad', 'Kraft', 'Gehen', 'HIIT', 'Sonstiges'];
@@ -552,12 +799,12 @@ function Live({ go }) {
   const el = se ? Math.floor((Date.now() - se.t0) / 1000) : 0;
   return html`
     <div class="row"><h1>Live</h1>${s.mode === 'demo' && html`<span class="pill">Demo</span>`}</div>
-    <div class="card" style="padding:24px 16px 18px">
-      <svg key=${s.beat} class=${'heart' + (s.hr ? ' b' : '')} viewBox="0 0 24 24"><path d=${P_.heart}/></svg>
-      <div class="live">${s.hr || '–'}</div>
-      <div style="text-align:center" class="mute">${s.hr ? `bpm · ${Math.round(s.hr / P.max * 100)} % max · ${z >= 0 ? 'Zone ' + (z + 1) : 'Ruhe'}` : s.worn === false ? 'Kein Hautkontakt' : 'Puls wird gesucht …'}</div>
-      <div class="zones">${ZCOL.map((c, i) => html`<div style=${{ background: i <= z ? c : '' }}></div>`)}</div>
-    </div>
+    <section class="hero" style=${{ '--glow': z >= 0 ? ZCOL[z] : '#ff7d7d' }}>
+      <div style="position:relative">${s.hr && html`<div class="pulse" key=${s.beat}></div>`}
+        <div class="hr-ring"><${BigRing} value=${s.hr || null} max=${P.max} color=${z >= 0 ? ZCOL[z] : '#ff7d7d'} label=${s.hr ? (z >= 0 ? `bpm · Zone ${z + 1} · ${Math.round(s.hr / P.max * 100)} %` : 'bpm · Ruhe') : s.worn === false ? 'Kein Hautkontakt' : 'Suche Puls …'} unit=""/></div></div>
+      <div class="state"><svg key=${s.beat} class=${'heart' + (s.hr ? ' b' : '')} style="width:16px;height:16px;margin:0" viewBox="0 0 24 24"><path d=${P_.heart}/></svg>${['Locker', 'Grundlage', 'Ausdauer', 'Schwelle', 'Maximal'][z] || 'Ruhepuls-Bereich'}</div>
+      <div class="zl">${ZCOL.map((c, i) => html`<div class=${i === z ? 'on' : ''} style=${i === z ? { background: c, boxShadow: `0 0 14px ${c}` } : null}><b>Z${i + 1}</b>${Math.round(P.max * ZONES[i][0])}+</div>`)}</div>
+    </section>
     <div class="card"><div class="row"><h2>Letzte 5 Minuten</h2><span class="sm mute">${s.steps != null ? de(s.steps) + ' Schritte' : ''}</span></div>
       <div style="margin-top:8px"><${LineChart} pts=${s.series.map(v => ({ v }))} color="var(--low)" h=${120}/></div></div>
     ${se ? html`<div class="card"><div class="row"><h2>${se.type}</h2><span class="num" style="font-size:22px">${pad(Math.floor(el / 3600))}:${pad(Math.floor(el / 60) % 60)}:${pad(el % 60)}</span></div>
@@ -574,40 +821,78 @@ function Live({ go }) {
       <button class="btn w full" onClick=${start}>Starten</button><button class="btn full" style="margin-top:6px" onClick=${() => setPick(false)}>Abbrechen</button></div></div>`}`;
 }
 
-function Sleep({ k, setK }) {
-  const s = useStore(), D = useDay(k, k === today() ? s.ver : 0); const [week, setWeek] = useState([]);
-  useEffect(() => { (async () => { const out = []; for (let i = 6; i >= 0; i--) { const x = await daySummary(addDays(k, -i)); out.push({ l: WD[fromKey(x.key).getDay()], v: x.sleep ? Math.round(x.sleep.asleep / 6) / 10 : null }); } setWeek(out); })(); }, [k, s.ver]);
-  if (!D) return html`<${DayNav} k=${k} set=${setK}/><div class="skel"></div>`;
-  const sl = D.sleep;
-  return html`<${DayNav} k=${k} set=${setK}/>
-    ${!sl ? html`<div class="card"><h2>Kein Schlaf erkannt</h2><p class="sm mute" style="margin:6px 0 0">Für die Nacht vor diesem Tag gibt es keinen Abschnitt mit mindestens 2 Stunden Ruhe am Handgelenk.</p></div>` : html`
-    <div class="card" style="display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center">
-      <${Dial} value=${D.sleepScore} color="var(--sleep)" label="Leistung" unit="%"/>
-      <div><div class="num" style="font-size:30px">${dur(sl.asleep)}</div><div class="sm mute">von ${dur(D.need)} Bedarf</div>
-        <div class="bar"><i style=${{ width: clamp(sl.asleep / D.need) * 100 + '%', background: 'var(--sleep)' }}></i></div></div></div>
-    <div class="card"><div class="row"><h2>Schlafphasen</h2><span class="xs mute">geschätzt</span></div><div style="margin-top:10px"><${Hypno} sl=${sl}/></div>
-      <div class="grid2" style="margin-top:10px">${[['Tief', sl.deep, '#5f6fd6'], ['Leicht', sl.light, '#9aa8ff'], ['REM', sl.rem, '#c9b8ff'], ['Wach', sl.awake, '#ff9d9d']].map(([l, m, c]) => html`
-        <div><div class="xs mute" style="display:flex;align-items:center;gap:6px"><i style=${{ width: '8px', height: '8px', borderRadius: '50%', background: c }}></i>${l}</div><div class="num" style="font-size:18px">${dur(m)} <span class="xs mute">${Math.round(m / sl.inBed * 100)} %</span></div></div>`)}</div></div>
-    <div class="card">${[['Eingeschlafen', hm(sl.start)], ['Aufgewacht', hm(sl.end)], ['Im Bett', dur(sl.inBed)], ['Effizienz', Math.round(sl.eff * 100) + ' %'], ['Wachphasen', sl.wakeups], ['Ruhepuls', sl.restHr + ' bpm'], ['HRV (RMSSD)', sl.hrv ? sl.hrv + ' ms' : '–']].map(([a, b]) => html`<div class="kv"><span>${a}</span><span class="num">${b}</span></div>`)}</div>`}
-    <div class="card"><div class="row"><h2>Letzte 7 Nächte</h2><span class="sm mute">Stunden</span></div><div style="margin-top:8px"><${Bars} data=${week} color="var(--sleep)" goal=${profile.sleepGoal} fmt=${v => de(v, 1)}/></div></div>`;
+const METRICS = [
+  { id: 'rec', name: 'Erholung', unit: '%', get: r => r.recovery, color: '#7fe7c0' },
+  { id: 'load', name: 'Belastung', unit: '', get: r => r.hasData ? r.load : null, color: '#9edcff' },
+  { id: 'sleep', name: 'Schlaf', unit: 'h', dec: 1, get: r => r.sleep ? Math.round(r.sleep.asleep / 6) / 10 : null, color: '#b6c3ff' },
+  { id: 'hrv', name: 'HRV', unit: 'ms', get: r => r.sleep?.hrv ?? null, color: '#7fe7c0' },
+  { id: 'rhr', name: 'Ruhepuls', unit: 'bpm', lowGood: true, get: r => r.sleep?.restHr ?? null, color: '#ff9d9d' },
+  { id: 'steps', name: 'Schritte', unit: '', get: r => r.hasData ? r.steps : null, color: '#ffd36e' },
+];
+const fmtM = (m, v) => v == null ? '–' : m.id === 'steps' ? de(Math.round(v)) : de(v, m.dec || 0);
+function change(m, pts) {
+  const v = pts.map(p => p.v).filter(x => x != null); if (v.length < 4) return null;
+  const q = Math.max(2, Math.round(v.length / 4)), a = mean(v.slice(0, q)), b = mean(v.slice(-q)), d = b - a, pct = a ? d / a * 100 : 0, good = m.lowGood ? d <= 0 : d >= 0;
+  return { d, pct, good, col: Math.abs(pct) < 0.5 ? '#9aa3aa' : good ? '#33d17a' : '#ff5c5c' };
 }
-
+function Spark({ pts, color }) {
+  const v = pts.map(p => p.v).filter(x => x != null); if (v.length < 2) return html`<svg width="84" height="30"></svg>`;
+  const lo = Math.min(...v), hi = Math.max(...v), n = pts.length; let d = '', pen = false;
+  pts.forEach((p, i) => { if (p.v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${(i / (n - 1) * 82 + 1).toFixed(1)},${(27 - (p.v - lo) / (hi - lo || 1) * 24).toFixed(1)}`; pen = true; });
+  return html`<svg width="84" height="30" viewBox="0 0 84 30" aria-hidden="true"><path d=${d} fill="none" stroke=${color} stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function StockChart({ pts, color, onScrub, h = 210 }) {
+  const ref = useRef(), W = useW(ref), [hi, setHi] = useState(null);
+  const idx = pts.map((p, i) => p.v != null ? i : -1).filter(i => i >= 0);
+  if (idx.length < 2) return html`<div ref=${ref} class="mute sm" style=${{ height: h + 'px', display: 'grid', placeItems: 'center' }}>Noch zu wenig Daten für diesen Zeitraum</div>`;
+  const vals = idx.map(i => pts[i].v), mn = Math.min(...vals), mx = Math.max(...vals), pad = (mx - mn || 1) * 0.15, lo = mn - pad, top = mx + pad;
+  const T = 14, B = 22, x = i => 4 + (W - 8) * i / (pts.length - 1), y = v => T + (h - T - B) * (1 - (v - lo) / (top - lo));
+  let d = '', pen = false; pts.forEach((p, i) => { if (p.v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; });
+  const area = `M${x(idx[0])},${h - B}` + idx.map(i => `L${x(i).toFixed(1)},${y(pts[i].v).toFixed(1)}`).join('') + `L${x(idx[idx.length - 1])},${h - B}Z`;
+  const base = pts[idx[0]].v, last = idx[idx.length - 1];
+  const pick = e => { const r = e.currentTarget.getBoundingClientRect(); let i = Math.round((e.clientX - r.left - 4) / (r.width - 8) * (pts.length - 1)); i = Math.max(0, Math.min(pts.length - 1, i));
+    let best = idx[0]; for (const j of idx) if (Math.abs(j - i) < Math.abs(best - i)) best = j; setHi(best); onScrub?.(best); };
+  const end = () => { setHi(null); onScrub?.(null); };
+  const gid = 'sc' + color.replace('#', '');
+  const lab = [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+  return html`<div ref=${ref} class="fig" style="touch-action:pan-y"><svg width=${W} height=${h} viewBox=${`0 0 ${W} ${h}`} onPointerDown=${pick} onPointerMove=${pick} onPointerLeave=${end} onPointerUp=${e => e.pointerType !== 'mouse' && end()} style="cursor:crosshair">
+    <defs><linearGradient id=${gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color=${color} stop-opacity=".38"/><stop offset="1" stop-color=${color} stop-opacity="0"/></linearGradient></defs>
+    <line x1="0" x2=${W} y1=${y(base)} y2=${y(base)} stroke="rgba(255,255,255,.22)" stroke-dasharray="2 4"/>
+    <path d=${area} fill=${`url(#${gid})`}/>
+    <path d=${d} fill="none" stroke=${color} stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" style=${{ filter: `drop-shadow(0 0 6px ${color}88)` }}/>
+    ${hi == null ? html`<circle cx=${x(last)} cy=${y(pts[last].v)} r="5" fill=${color} style=${{ filter: `drop-shadow(0 0 6px ${color})` }}/>`
+      : html`<line x1=${x(hi)} x2=${x(hi)} y1=${T - 6} y2=${h - B} stroke="rgba(255,255,255,.5)"/><circle cx=${x(hi)} cy=${y(pts[hi].v)} r="6" fill="#fff" stroke=${color} stroke-width="3"/>`}
+    ${lab.map((i, n) => html`<text x=${x(i)} y=${h - 5} text-anchor=${n === 0 ? 'start' : n === 2 ? 'end' : 'middle'}>${pts[i].l}</text>`)}
+  </svg></div>`;
+}
 function Trends() {
-  const s = useStore(); const [n, setN] = useState(7), [rows, setRows] = useState(null);
-  useEffect(() => { let on = true; (async () => { const out = []; for (let i = n - 1; i >= 0; i--) { const k = addDays(today(), -i); out.push(await dayFull(k)); } on && setRows(out); })(); return () => { on = false; }; }, [n, Math.floor(s.ver / 10)]);
-  const lab = k => n <= 7 ? WD[fromKey(k).getDay()] : String(fromKey(k).getDate());
-  const card = (t, data, color, extra = {}, sub) => { const v = data.filter(d => d.v != null).map(d => d.v);
-    return html`<div class="card"><div class="row"><h2>${t}</h2><span class="sm mute">Ø ${v.length ? de(mean(v), extra.dec || 0) : '–'} ${sub || ''}</span></div><div style="margin-top:8px"><${Bars} data=${data} color=${color} ...${extra}/></div></div>`; };
-  const line = (t, data, color, unit) => { const v = data.filter(d => d.v != null).map(d => d.v);
-    return html`<div class="card"><div class="row"><h2>${t}</h2><span class="sm mute">Ø ${v.length ? Math.round(mean(v)) : '–'} ${unit}</span></div><div style="margin-top:8px"><${LineChart} pts=${data} color=${color} h=${120} labels=${[[0, data[0]?.l], [data.length - 1, data[data.length - 1]?.l]]}/></div></div>`; };
-  return html`<div class="row"><h1>Verlauf</h1><div class="seg" role="tablist">${[7, 30].map(x => html`<button role="tab" aria-selected=${n === x} class=${n === x ? 'on' : ''} onClick=${() => setN(x)}>${x} Tage</button>`)}</div></div>
-    ${!rows ? html`<div class="skel"></div>` : html`
-      ${card('Erholung', rows.map(r => ({ l: lab(r.key), v: r.recovery })), recColor, { max: 100 }, '%')}
-      ${card('Belastung', rows.map(r => ({ l: lab(r.key), v: r.hasData ? r.load : null })), 'var(--ice)', { max: 100 })}
-      ${card('Schlaf', rows.map(r => ({ l: lab(r.key), v: r.sleep ? Math.round(r.sleep.asleep / 6) / 10 : null })), 'var(--sleep)', { goal: profile.sleepGoal, fmt: v => de(v, 1), dec: 1 }, 'h')}
-      ${line('HRV', rows.map(r => ({ l: lab(r.key), v: r.sleep?.hrv ?? null })), 'var(--good)', 'ms')}
-      ${line('Ruhepuls', rows.map(r => ({ l: lab(r.key), v: r.sleep?.restHr ?? null })), 'var(--low)', 'bpm')}
-      ${card('Schritte', rows.map(r => ({ l: lab(r.key), v: r.hasData ? r.steps : null })), 'rgba(255,255,255,.55)', { goal: profile.stepGoal, fmt: v => de(v / 1000, 1) + 'k' })}`}`;
+  const s = useStore(); const [n, setN] = useState(30), [mid, setMid] = useState('rec'), [rows, setRows] = useState(null), [hi, setHi] = useState(null);
+  useEffect(() => { let on = true; (async () => { const out = []; for (let i = 89; i >= 0; i--) out.push(await dayFull(addDays(today(), -i))); on && setRows(out); })(); return () => { on = false; }; }, [Math.floor(s.ver / 10)]);
+  if (!rows) return html`<h1>Verlauf</h1><div class="skel" style="height:320px"></div>`;
+  const m = METRICS.find(x => x.id === mid); let R = rows.slice(-n); const first = R.findIndex(r => r.hasData); if (first > 0) R = R.slice(first);
+  const lab = k => fromKey(k).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+  const series = mm => R.map(r => ({ v: mm.get(r), l: lab(r.key), k: r.key }));
+  const pts = series(m), ch = change(m, pts), col = ch ? (Math.abs(ch.pct) < 0.5 ? m.color : ch.col) : m.color;
+  const lastI = pts.map(p => p.v).lastIndexOf(pts.filter(p => p.v != null).pop()?.v);
+  const shown = hi != null ? pts[hi] : pts[lastI] || { v: null };
+  const RANGES = [[7, '1W'], [30, '1M'], [60, '2M'], [90, '3M']];
+  return html`<h1>Verlauf</h1>
+    <div class="chips" role="tablist">${METRICS.map(x => html`<button role="tab" aria-selected=${x.id === mid} class=${x.id === mid ? 'on' : ''} onClick=${() => { setMid(x.id); setHi(null); }}>${x.name}</button>`)}</div>
+    <div class="card" style="padding:18px 16px 10px">
+      <div class="quote"><div class="xs mute" style="letter-spacing:.14em;text-transform:uppercase;font-weight:700">${m.name}${hi != null ? ' · ' + fromKey(shown.k).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' }) : ' · zuletzt'}</div>
+        <div class="v" style="margin-top:6px">${fmtM(m, shown.v)}${m.unit && shown.v != null && html`<small>${m.unit}</small>`}</div>
+        ${ch && hi == null && html`<div class="chg" style=${{ color: ch.col, marginTop: '6px' }}>${ch.d >= 0 ? '▲' : '▼'} ${ch.d >= 0 ? '+' : '−'}${fmtM(m, Math.abs(ch.d))} (${ch.pct >= 0 ? '+' : '−'}${de(Math.abs(ch.pct), 1)} %)<span class="mute" style="font-weight:500">· ${RANGES.find(r => r[0] === n)[1]}</span></div>`}
+        ${hi != null && ch && html`<div class="chg mute" style="margin-top:6px;font-weight:500">${(() => { const b = pts.find(p => p.v != null).v, d = shown.v - b; return `${d >= 0 ? '+' : '−'}${fmtM(m, Math.abs(d))} seit Beginn`; })()}</div>`}</div>
+      <div style="margin:10px -4px 0"><${StockChart} pts=${pts} color=${col} onScrub=${setHi}/></div>
+      <div class="rng">${RANGES.map(([v, l]) => html`<button class=${n === v ? 'on' : ''} onClick=${() => { setN(v); setHi(null); }}>${l}</button>`)}</div>
+    </div>
+    <div class="card"><div class="row" style="margin-bottom:4px"><h2>Alle Werte</h2><span class="xs mute">${RANGES.find(r => r[0] === n)[1]}</span></div>
+      <div class="watch">${METRICS.map(x => { const p = series(x), c = change(x, p), last = p.filter(q => q.v != null).pop();
+        return html`<button onClick=${() => { setMid(x.id); setHi(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+          <div><b style="font-size:15px">${x.name}</b><div class="xs mute">${last ? fmtM(x, last.v) + (x.unit ? ' ' + x.unit : '') : '–'}</div></div>
+          <${Spark} pts=${p} color=${c ? c.col : '#9aa3aa'}/>
+          <span class="pillc" style=${{ background: c ? c.col : '#2a2e33', color: c && Math.abs(c.pct) >= 0.5 ? '#000' : '#fff' }}>${c ? `${c.pct >= 0 ? '+' : '−'}${de(Math.abs(c.pct), 1)} %` : '–'}</span></button>`; })}</div></div>
+    <p class="xs mute" style="padding:0 4px">Tippe oder wische über das Diagramm, um einzelne Tage zu sehen. Die Prozentzahl vergleicht den Anfang des Zeitraums mit dem Ende. Grün = Entwicklung in die gute Richtung.</p>`;
 }
 
 function TrackerArt({ on }) {
@@ -618,7 +903,7 @@ function TrackerArt({ on }) {
     <g transform="translate(40 62) scale(.62)" fill="#08090a"><path d="M2 37 L13 25 L17 27 L23 17 L27 20 L35 5 L41 13 L44 11 L51 21 L55 20 L62 37 Z"/></g>
     <text x="60" y="103" text-anchor="middle" style="font:700 7px Inter;fill:#0b0b0c;letter-spacing:1px">NEVERREST</text></svg>`;
 }
-function Device() {
+function Device({ go }) {
   const s = useStore(); const [p, setP] = useState({ ...profile }), [count, setCount] = useState(null), [confirm, setConfirm] = useState(null), [copied, setCopied] = useState('');
   useEffect(() => { DB.count().then(setCount); }, [s.ver]);
   const saveP = e => { e.preventDefault(); profile = { ...p, birthYear: +p.birthYear, weight: +p.weight, height: +p.height, maxHr: +p.maxHr || 0, sleepGoal: +p.sleepGoal, stepGoal: +p.stepGoal }; ls.set('nr-profile', profile); invalidate(); store.set({ ver: s.ver + 1 }); toast('Profil gespeichert'); };
@@ -628,8 +913,8 @@ function Device() {
   const doClear = async (demoOnly) => { setConfirm(null); await DB.clear(demoOnly); if (!demoOnly) { ls.set('nr-lastsync-min', nowMin() - 1440); } invalidate(); store.set({ ver: s.ver + 1, askDemo: false }); toast(demoOnly ? 'Demo-Daten gelöscht' : 'Alle Daten gelöscht'); };
   const F = (k, label, type = 'number', extra = {}) => html`<label class="field"><span>${label}</span><input id=${'p-' + k} type=${type} value=${p[k]} onInput=${e => setP({ ...p, [k]: e.target.value })} ...${extra}/></label>`;
   const st = { on: 'Verbunden', connecting: 'Verbinde …', off: 'Nicht verbunden' }[s.conn];
-  return html`<h1>Gerät</h1>
-    <div class="card" style="display:flex;gap:16px;align-items:center"><${TrackerArt} on=${s.conn === 'on'}/>
+  return html`<div class="daynav" style="justify-content:flex-start;gap:4px"><button class="ib" onClick=${() => go('today')} aria-label="Zurück"><${Ic} n="left"/></button><b style="font-size:20px">Gerät</b></div>
+    <div class="card" style=${{ display: 'flex', gap: '16px', alignItems: 'center', position: 'relative', overflow: 'hidden', background: s.conn === 'on' ? 'radial-gradient(80% 120% at 20% 50%,rgba(158,220,255,.14),transparent 70%),var(--s1)' : 'var(--s1)' }}><div style=${{ filter: s.conn === 'on' ? 'drop-shadow(0 0 16px rgba(158,220,255,.45))' : 'none' }}><${TrackerArt} on=${s.conn === 'on'}/></div>
       <div style="flex:1"><div class="row" style="justify-content:flex-start;gap:8px"><span class=${'dot ' + (s.conn === 'on' ? 'on' : s.conn === 'connecting' ? 'wait' : '')}></span><b>${st}</b></div>
         <div class="sm mute" style="margin-top:2px">${s.devName || 'NEVERREST Tracker'}${s.mode === 'demo' ? ' · simuliert' : ''}</div>
         ${s.battery != null && s.conn === 'on' && html`<div class="num" style="font-size:22px;margin-top:6px">${s.battery} %<span class="xs mute" style="font-family:Inter;font-weight:500"> Akku${s.mv ? ` · ${de(s.mv / 1000, 2)} V` : ''}</span></div>`}</div></div>
@@ -665,57 +950,107 @@ function BioCard({ go }) {
   useEffect(() => { bioPace().then(setB); }, [Math.floor(s.ver / 30)]);
   if (!B) return html`<div class="skel" style="height:96px;margin-bottom:12px"></div>`;
   const d = B.ready ? Math.round((B.bio - B.age) * 10) / 10 : 0;
-  return html`<button class="card" style="display:flex;width:100%;text-align:left;align-items:center;gap:14px" onClick=${() => go('age')} aria-label="Biologisches Alter öffnen">
+  return html`<button class="card" style="display:flex;width:100%;text-align:left;align-items:center;gap:14px" onClick=${() => go('health')} aria-label="Biologisches Alter öffnen">
     <div style="flex:1"><div class="row" style="justify-content:flex-start;gap:8px"><h2>Biologisches Alter</h2><span class="xs mute">Schätzung</span></div>
       ${B.ready ? html`<div class="sm mute" style="margin-top:2px">${d <= 0 ? `${de(-d, 1)} Jahre jünger` : `${de(d, 1)} Jahre älter`} als dein Alter${B.pace != null ? ` · Tempo ${de(B.pace, 1)}×` : ''}</div>`
         : html`<div class="sm mute" style="margin-top:2px">Braucht 7 Nächte, bisher ${B.n}.</div>`}</div>
     <div class="num" style=${{ fontSize: '34px', color: !B.ready ? 'var(--mute)' : d <= 0 ? 'var(--good)' : 'var(--mid)' }}>${B.ready ? de(B.bio, 1) : '–'}</div>
     <svg class="ic" viewBox="0 0 24 24" style="color:var(--mute)"><path d=${P_.right}/></svg></button>`;
 }
-function Age({ go }) {
-  const s = useStore(); const [B, setB] = useState(null);
-  useEffect(() => { bioPace().then(setB); }, [Math.floor(s.ver / 30)]);
-  const head = html`<div class="daynav" style="justify-content:flex-start;gap:4px"><button class="ib" onClick=${() => go('today')} aria-label="Zurück"><${Ic} n="left"/></button><b>Biologisches Alter</b></div>`;
-  if (!B) return html`${head}<div class="skel"></div>`;
-  if (!B.ready) return html`${head}<div class="card"><h2>Noch zu wenig Daten</h2><p class="sm mute">Für eine Einschätzung braucht die App mindestens 7 Nächte mit Schlaf- und Pulsdaten. Bisher: ${B.n}.</p></div>`;
-  const d = Math.round((B.bio - B.age) * 10) / 10, lo = B.age - 10, hi = B.age + 10, pos = v => clamp((v - lo) / (hi - lo)) * 100;
-  const sorted = [...B.factors].sort((a, b) => a.years - b.years);
-  return html`${head}
-    <div class="card" style="text-align:center;padding:22px 16px">
-      <div class="num" style=${{ fontSize: '72px', lineHeight: 1, color: d <= 0 ? 'var(--good)' : 'var(--mid)' }}>${de(B.bio, 1)}</div>
-      <div class="mute" style="margin-top:6px">${d <= 0 ? `${de(-d, 1)} Jahre jünger` : `${de(d, 1)} Jahre älter`} als dein Kalenderalter von ${B.age}</div>
-      <div style="position:relative;height:8px;border-radius:6px;margin:22px 6px 6px;background:linear-gradient(90deg,#7fe7c0,#ffd36e 55%,#ff7d7d)">
-        <div title="Kalenderalter" style=${{ position: 'absolute', left: pos(B.age) + '%', top: '-6px', width: '2px', height: '20px', background: '#fff', opacity: .6 }}></div>
-        <div style=${{ position: 'absolute', left: `calc(${pos(B.bio)}% - 9px)`, top: '-5px', width: '18px', height: '18px', borderRadius: '50%', background: '#fff', border: '3px solid #000' }}></div></div>
-      <div class="row xs mute" style="padding:0 6px"><span>${lo}</span><span>Kalenderalter ${B.age}</span><span>${hi}</span></div>
-    </div>
-    ${B.pace != null && html`<div class="card"><div class="row"><h2>Alterungstempo</h2><span class="num" style=${{ fontSize: '26px', color: B.pace <= 1 ? 'var(--good)' : 'var(--mid)' }}>${de(B.pace, 1)}×</span></div>
-      <p class="sm mute" style="margin:6px 0 0">${B.pace < 1 ? 'Deine letzten 7 Tage waren besser als dein 30-Tage-Schnitt. Du alterst gerade langsamer als ein Jahr pro Jahr.' : B.pace > 1 ? 'Deine letzten 7 Tage waren schwächer als dein 30-Tage-Schnitt. Schlaf und Bewegung bringen das Tempo wieder runter.' : 'Deine letzten 7 Tage entsprechen deinem Schnitt.'}</p></div>`}
-    <div class="card"><h2 style="margin-bottom:6px">Was dein Alter beeinflusst</h2>
-      ${sorted.map(x => html`<div class="kv" style="align-items:center"><div><div style="color:var(--ink)">${x.label}</div><div class="xs mute">${x.value} · Ziel ${x.target}</div></div>
-        <span class="num" style=${{ color: x.years < 0 ? 'var(--good)' : x.years > 0 ? 'var(--mid)' : 'var(--mute)', whiteSpace: 'nowrap' }}>${x.years > 0 ? '+' : x.years < 0 ? '−' : '±'}${de(Math.abs(x.years), 1)} J.</span></div>`)}</div>
-    <p class="xs mute" style="padding:0 4px">Grundlage: ${B.n} Tage. Das biologische Alter ist eine eigene Schätzung aus öffentlich bekannten Zusammenhängen (Ruhepuls, HRV, geschätzte VO₂max, Schlaf, Schritte, Trainingszeit). Es ist kein medizinischer Test und keine Diagnose.</p>`;
+const BIO_CATS = [['Schlaf', ['sleep', 'cons']], ['Belastung', ['z2', 'z4', 'steps']], ['Fitness', ['vo2', 'rhr', 'hrv']]];
+function Aura({ color, size = 270 }) {
+  const ref = useRef();
+  useEffect(() => {
+    const c = ref.current, x = c.getContext('2d'), dpr = window.devicePixelRatio || 1; c.width = c.height = size * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const N = 220, seeds = Array.from({ length: N }, (_, i) => ({ a: i / N * Math.PI * 2, l: 0.35 + Math.random() * 0.65, p: Math.random() * 6.28, s: 0.6 + Math.random() * 0.8 }));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches; let raf;
+    const draw = t => {
+      x.clearRect(0, 0, size, size); const cx = size / 2, R = size * 0.33;
+      const g = x.createRadialGradient(cx, cx, R * 0.75, cx, cx, R * 1.55); g.addColorStop(0, color + '00'); g.addColorStop(0.35, color + '30'); g.addColorStop(1, color + '00');
+      x.fillStyle = g; x.fillRect(0, 0, size, size); x.lineCap = 'round';
+      for (const s of seeds) { const w = 0.5 + 0.5 * Math.sin(t / 700 * s.s + s.p), len = R * 0.32 * s.l * (0.45 + 0.55 * w), a = s.a + t / 26000;
+        x.strokeStyle = color; x.globalAlpha = 0.18 + 0.7 * w * s.l; x.lineWidth = 1.4;
+        x.beginPath(); x.moveTo(cx + Math.cos(a) * (R + 4), cx + Math.sin(a) * (R + 4)); x.lineTo(cx + Math.cos(a) * (R + 4 + len), cx + Math.sin(a) * (R + 4 + len)); x.stroke(); }
+      x.globalAlpha = 1; x.lineWidth = 2.5; x.strokeStyle = color; x.shadowColor = color; x.shadowBlur = 14; x.beginPath(); x.arc(cx, cx, R, 0, Math.PI * 2); x.stroke(); x.shadowBlur = 0;
+      if (!still) raf = requestAnimationFrame(draw);
+    };
+    draw(0); return () => cancelAnimationFrame(raf);
+  }, [color, size]);
+  return html`<canvas ref=${ref} style=${{ width: size + 'px', height: size + 'px', display: 'block', margin: '0 auto', maxWidth: '100%' }} aria-hidden="true"></canvas>`;
+}
+function PaceRuler({ pace }) {
+  const lo = -1, hi = 3, N = 81, k = clamp((pace - lo) / (hi - lo)), col = pace < 1 ? '#7fe7c0' : pace < 1.5 ? '#ffd36e' : '#ff7d7d';
+  return html`<div class="pace"><div class="row xs" style="font-weight:600"><span class="mute">● Langsam</span><span class="num" style=${{ fontSize: '24px', color: col }}>${de(pace, 1)}×</span><span class="mute">Schnell ●</span></div>
+    <div class="ruler" role="img" aria-label=${`Alterungstempo ${de(pace, 1)}-fach, Skala von −1 bis 3`}>${Array.from({ length: N }, (_, i) => { const t = i / (N - 1), near = Math.abs(t - k) < 0.5 / (N - 1);
+      return html`<i style=${{ height: near ? '100%' : i % 20 === 0 ? '70%' : i % 5 === 0 ? '55%' : '40%', background: near ? '#fff' : t <= k ? col : 'rgba(255,255,255,.22)', opacity: near ? 1 : t <= k ? 0.35 + 0.65 * (t / Math.max(k, 0.01)) : 1, boxShadow: near ? `0 0 10px ${col}` : 'none', width: near ? '3px' : '2px' }}></i>`; })}</div>
+    <div class="row xs mute"><span>−1,0×</span><span>1,0×</span><span>3,0×</span></div></div>`;
+}
+async function bioHistory() {
+  const out = [];
+  for (let w = 7; w >= 0; w--) { const end = addDays(today(), -w * 7), rows = [];
+    for (let i = 0; i < 21; i++) rows.push(await dayFull(addDays(end, -i)));
+    const nights = rows.filter(r => r.hasData && r.sleep); if (nights.length < 7) continue;
+    out.push({ v: bioCalc(nights, rows.filter(r => r.hasData)).bio, l: fromKey(end).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }), k: end }); }
+  return out;
+}
+function Health({ go }) {
+  const s = useStore(), D = useDay(today(), s.ver); const [B, setB] = useState(null), [hist, setHist] = useState(null);
+  useEffect(() => { bioPace().then(setB); bioHistory().then(setHist); }, [Math.floor(s.ver / 30)]);
+  const V = D ? vitals(D) : [];
+  const vit = html`<div class="card"><div class="row" style="margin-bottom:6px"><span class="tt">Vitalwerte</span><span class="xs mute">letzte Nacht vs. dein Normalbereich</span></div>
+    ${!D ? html`<div class="skel" style="height:120px;margin:0"></div>` : !V.length ? html`<p class="sm mute" style="margin:6px 0 0">Nach der ersten Nacht mit Tracker erscheinen hier HRV, Ruhepuls und Schlafdauer.</p>`
+      : V.map(x => { const span = (x.hi - x.lo) || 1, mn = x.lo - span * 0.6, mx = x.hi + span * 0.6, p = v => clamp((v - mn) / (mx - mn)) * 100;
+        return html`<div class="fr"><div class="row"><span style="font-weight:600">${x.label}</span><span><b class="num">${de(x.v, x.dec || 0)}</b> <span class="xs mute">${x.unit}</span> <span style=${{ color: x.ok ? '#7fe7c0' : '#ffd36e', marginLeft: '4px' }}>${x.ok ? '✓' : '!'}</span></span></div>
+          <div class="vbar"><span style=${{ left: p(x.lo) + '%', width: (p(x.hi) - p(x.lo)) + '%' }}></span><i style=${{ left: p(x.v) + '%', background: x.ok ? '#7fe7c0' : '#ffd36e' }}></i></div>
+          <div class="xs mute">Normalbereich ${de(x.lo, x.dec || 0)}–${de(x.hi, x.dec || 0)} ${x.unit}</div></div>`; })}</div>`;
+  if (!B) return html`<h1>Gesundheit</h1>${vit}<div class="skel" style="height:300px"></div>`;
+  if (!B.ready) return html`<h1>Gesundheit</h1>${vit}<div class="card"><span class="tt">Biologisches Alter</span><p class="sm mute">Dafür braucht die App mindestens 7 Nächte mit Schlaf- und Pulsdaten. Bisher: ${B.n}. Trag den Tracker einfach weiter, auch nachts.</p></div>`;
+  const d = Math.round((B.bio - B.age) * 10) / 10, good = d <= 0, gc = good ? '#7fe7c0' : '#ffd36e';
+  const byId = Object.fromEntries(B.factors.map(f => [f.id, f])), best = [...B.factors].sort((a, b) => a.years - b.years)[0], worst = [...B.factors].sort((a, b) => b.years - a.years)[0];
+  return html`<h1>Gesundheit</h1>
+    ${vit}
+    <div class="dhead" style="margin-top:18px"><span></span><div style="text-align:center"><b style="letter-spacing:.14em;font-size:14px">BIOLOGISCHES ALTER</b><div class="xs mute">aktualisiert täglich · ${B.n} Tage Daten</div></div><span></span></div>
+    <div style="position:relative;margin:6px 0 4px"><${Aura} color=${gc}/>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
+        <div style="font:800 64px/1 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em">${de(B.bio, 1)}</div>
+        <div style="font:700 12px Inter;letter-spacing:.18em;color:var(--mute);margin-top:6px">DEIN ALTER</div>
+        <div class="num sm" style=${{ color: gc, marginTop: '6px' }}>${good ? `${de(-d, 1)} Jahre jünger` : `${de(d, 1)} Jahre älter`}</div></div></div>
+    ${B.pace != null && html`<div style="margin:0 2px 14px"><div class="tt" style="margin-bottom:6px">Alterungstempo</div><${PaceRuler} pace=${B.pace}/></div>`}
+    <div class="insight"><p><b style="color:var(--ink)">${B.pace == null ? 'Dein Startwert' : B.pace < 1 ? 'Du bremst dein Altern' : B.pace > 1.2 ? 'Du alterst gerade schneller' : 'Konstant'}</b><br/>
+      ${best.years < 0 ? `Am meisten hilft dir gerade ${best.label.replace(' (geschätzt)', '')} (−${de(-best.years, 1)} J.). ` : ''}${worst.years > 0 ? `Den größten Hebel hast du bei ${worst.label}: Ziel ${worst.target}.` : 'Alle Faktoren sind im grünen Bereich. Behalte deine Gewohnheiten bei.'}</p></div>
+    ${hist && hist.length >= 2 && html`<div class="card"><div class="row"><span class="tt">Entwicklung</span><span class="xs mute">wöchentlich</span></div>
+      <div style="margin:8px -4px 0"><${StockChart} pts=${hist} color=${gc} h=${150}/></div></div>`}
+    ${BIO_CATS.map(([name, ids]) => { const fs = ids.map(i => byId[i]).filter(Boolean), sum = Math.round(fs.reduce((a, f) => a + f.years, 0) * 10) / 10;
+      return html`<div class="card cat"><div class="hd2"><span class="tt">${name}</span><span class="num" style=${{ color: sum < 0 ? 'var(--good)' : sum > 0 ? 'var(--mid)' : 'var(--mute)' }}>${sum > 0 ? '+' : sum < 0 ? '−' : '±'}${de(Math.abs(sum), 1)} J.</span></div>
+        ${fs.map(f => html`<div class="fr"><div class="row"><span style="color:var(--ink);font-weight:600">${f.label}</span><span class="num sm" style=${{ color: f.years < 0 ? 'var(--good)' : f.years > 0 ? 'var(--mid)' : 'var(--mute)' }}>${f.years > 0 ? '+' : f.years < 0 ? '−' : '±'}${de(Math.abs(f.years), 1)} J.</span></div>
+          <div class="track"><i style=${{ left: clamp((f.years + 3) / 6) * 100 + '%' }}></i></div>
+          <div class="row xs mute"><span>Du: ${f.value}</span><span>Ziel ${f.target}</span></div></div>`)}</div>`; })}
+    <p class="xs mute" style="padding:0 4px">Das biologische Alter ist eine eigene Schätzung aus öffentlich bekannten Zusammenhängen (Ruhepuls, HRV, geschätzte VO₂max, Schlaf, Schritte, Trainingszeit). Kein medizinischer Test, keine Diagnose.</p>`;
 }
 
 // ───────────────────────── shell
-const VIEWS = ['age'];
+const VIEWS = ['device', 'd-sleep', 'd-rec', 'd-strain'];
+const ALIAS = { sleep: 'd-sleep', age: 'health' };
 const IOS_NO_BLE = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.bluetooth;
-const TABS = [['today', 'Heute', 'home'], ['live', 'Live', 'heart'], ['sleep', 'Schlaf', 'moon'], ['trends', 'Verlauf', 'chart'], ['device', 'Gerät', 'watch']];
+const TABS = [['today', 'Start', 'home'], ['health', 'Gesundheit', 'health'], ['live', 'Live', 'pulse'], ['trends', 'Verlauf', 'chart']];
+const okTab = h => TABS.some(t => t[0] === h) || VIEWS.includes(h);
 function App() {
-  const s = useStore(); const [tab, setTab] = useState(() => { const h = location.hash.slice(1); return (TABS.some(t => t[0] === h) || VIEWS.includes(h)) ? h : 'today'; }); const [k, setK] = useState(today());
-  useEffect(() => { const f = () => { const h = location.hash.slice(1); if ((TABS.some(t => t[0] === h) || VIEWS.includes(h))) setTab(h); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  const s = useStore(); const [tab, setTab] = useState(() => { let h = location.hash.slice(1); h = ALIAS[h] || h; return okTab(h) ? h : 'today'; }); const [k, setK] = useState(today());
+  useEffect(() => { const f = () => { let h = location.hash.slice(1); h = ALIAS[h] || h; if (okTab(h)) setTab(h); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   const go = t => { setTab(t); try { history.replaceState(null, '', '#' + t); } catch { } window.scrollTo(0, 0); };
-  const isDemoData = s.mode === 'demo' || s.demoData;
+  const isDemoData = s.mode === 'demo' || s.demoData, detail = tab.startsWith('d-'), navOn = detail ? 'today' : tab === 'device' ? '' : tab;
   return html`<div class="app">
-    <div class="top"><span class="brand"><${Mark}/>NEVERREST</span>
-      <button class="pill" onClick=${() => go('device')} aria-label="Gerätestatus"><span class=${'dot ' + (s.conn === 'on' ? 'on' : s.conn === 'connecting' ? 'wait' : '')}></span>${s.conn === 'on' ? (s.mode === 'demo' ? 'Demo' : 'Verbunden') : s.conn === 'connecting' ? 'Verbinde …' : 'Offline'}${s.conn === 'on' && s.battery != null ? html` · ${s.battery} %` : ''}${s.syncing ? ' · Sync' : ''}</button></div>
+    ${!detail && html`<div class="top2">
+      <button class="av" onClick=${() => go('device')} aria-label="Profil und Gerät">${profile.name ? profile.name.trim()[0].toUpperCase() : html`<${Mark}/>`}</button>
+      ${tab === 'today' ? html`<div class="datep"><button onClick=${() => setK(addDays(k, -1))} aria-label="Vorheriger Tag"><${Ic} n="left"/></button><b>${shortDay(k)}</b><button disabled=${k >= today()} onClick=${() => setK(addDays(k, 1))} aria-label="Nächster Tag"><${Ic} n="right"/></button></div>` : html`<span></span>`}
+      <button class="batt" onClick=${() => go('device')} aria-label=${'Tracker: ' + (s.conn === 'on' ? 'verbunden' : 'nicht verbunden')}>${s.conn === 'on' && s.battery != null ? s.battery + ' %' : s.conn === 'connecting' ? '…' : 'Offline'}<span style="position:relative;display:grid"><${Ic} n="watch"/><span class=${'dot ' + (s.conn === 'on' ? 'on' : s.conn === 'connecting' ? 'wait' : '')} style="position:absolute;right:-2px;top:-2px;width:7px;height:7px"></span></span></button></div>`}
     ${IOS_NO_BLE && !s.iosHint && html`<div class="banner" style="flex-wrap:wrap;border-color:rgba(255,211,110,.35);background:rgba(255,211,110,.07)">
       <span style="flex:1 1 220px"><b>iPhone:</b> Safari kann kein Bluetooth. Öffne diese Seite in der kostenlosen App <b>„Bluefy – Web BLE Browser“</b>, dann verbindet sich dein Tracker.</span>
       <span style="display:flex;gap:12px;margin-left:auto"><button style="color:var(--ice)" onClick=${async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast('Link kopiert. In Bluefy einfügen.'); } catch { toast(location.href.split('#')[0]); } }}>Link kopieren</button>
       <button class="mute" onClick=${() => store.set({ iosHint: true })} aria-label="Hinweis ausblenden">✕</button></span></div>`}
-    ${isDemoData && tab !== 'device' && html`<div class="banner"><span>Beispieldaten vom Demo-Tracker.</span><button style="margin-left:auto;color:var(--ice);white-space:nowrap" onClick=${() => go('device')}>Tracker verbinden</button></div>`}
-    ${tab === 'today' && html`<${Today} k=${k} setK=${setK} go=${go}/>`}${tab === 'live' && html`<${Live} go=${go}/>`}${tab === 'sleep' && html`<${Sleep} k=${k} setK=${setK}/>`}${tab === 'trends' && html`<${Trends}/>`}${tab === 'device' && html`<${Device}/>`}${tab === 'age' && html`<${Age} go=${go}/>`}
-    <div class="tabs"><nav>${TABS.map(([id, l, ic]) => html`<button class=${'tab' + (tab === id || (id === 'today' && tab === 'age') ? ' on' : '')} aria-current=${tab === id ? 'page' : null} onClick=${() => go(id)}><${Ic} n=${ic}/>${l}</button>`)}</nav></div>
+    ${isDemoData && tab !== 'device' && !detail && html`<div class="demo"><span class="dot wait"></span><span>Demo-Daten</span><button onClick=${() => go('device')}>Tracker verbinden →</button></div>`}
+    ${tab === 'today' && html`<${Today} k=${k} setK=${setK} go=${go}/>`}${tab === 'live' && html`<${Live} go=${go}/>`}${detail && html`<${Detail} key=${tab} kind=${tab.slice(2)} k=${k} setK=${setK} go=${go}/>`}${tab === 'trends' && html`<${Trends}/>`}${tab === 'device' && html`<${Device} go=${go}/>`}${tab === 'health' && html`<${Health} go=${go}/>`}
+    <div class="tabs"><nav>${TABS.map(([id, l, ic]) => html`<button class=${'tab' + (navOn === id ? ' on' : '')} aria-current=${navOn === id ? 'page' : null} onClick=${() => go(id)}><${Ic} n=${ic}/>${l}</button>`)}</nav></div>
     ${s.askDemo && html`<div class="modal"><div class="sheet" role="dialog" aria-label="Demo-Daten"><h2>Tracker verbunden</h2><p class="sm mute">In der App liegen noch Beispieldaten vom Demo-Tracker. Sollen sie gelöscht werden, damit nur deine echten Messwerte zählen?</p>
       <button class="btn w full" onClick=${async () => { await DB.clear(true); invalidate(); store.set({ askDemo: false, demoData: false, ver: s.ver + 1 }); toast('Demo-Daten gelöscht'); }}>Beispieldaten löschen</button><button class="btn full" style="margin-top:6px" onClick=${() => store.set({ askDemo: false })}>Behalten</button></div></div>`}
     ${s.toast && html`<div class="toast" role="status">${s.toast}</div>`}
