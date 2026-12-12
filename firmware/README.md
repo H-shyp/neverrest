@@ -19,7 +19,7 @@
 
 ## Was die App anzeigt
 
-- Das Armband sendet alle vier Sekunden Puls, Bewegung und Akkuwerte. Die Firmware misst die Akkuspannung ungefähr einmal pro Minute. Prozent ist eine Schätzung anhand der LiPo-Spannung.
+- Das Armband sendet alle vier Sekunden Puls, Bewegung und Akkuwerte. Die Firmware misst die Akkuspannung ungefähr einmal pro Minute. Der ADC bekommt für den hochohmigen Spannungsteiler 40 µs Erfassungszeit. Prozent ist eine Schätzung anhand der LiPo-Spannung. [Nordic-Datenblatt zum ADC](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/saadc.html?section=topic)
 - Beim Verbinden setzt die App die Uhrzeit und lädt fehlende Messpunkte aus dem Armband nach. Bei einem Neustart vor dem ersten Zeitabgleich können ältere Messpunkte ohne Uhrzeit bleiben. Diese erscheinen im JSON-Export. Die App hält datierte Armbandwerte bis zu sieben Tage im Browser vor und zeigt Kurven für eine Stunde oder 24 Stunden.
 - Der serielle Monitor bei 115200 Baud zeigt nach einem Neustart `NEVERREST QSPI` für den dauerhaften Ringspeicher mit rund 36 Stunden Kapazität oder `NEVERREST RAM fallback` für rund 17 Minuten flüchtigen Speicher. Der RAM-Verlauf geht beim Neustart verloren.
 - Schlafphasen, Herzfrequenzvariabilität und biologisches Alter sind beim Armband erst mit den dafür nötigen Messdaten verfügbar. Die Beispieldaten sind als Demo gekennzeichnet.

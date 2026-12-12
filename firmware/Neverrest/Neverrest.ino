@@ -249,6 +249,7 @@ void setup() {
   pinMode(VBAT_ENABLE, OUTPUT);
   analogReference(AR_INTERNAL_1_8);
   analogReadResolution(12);
+  analogSampleTime(40);  // Allow the 1 MΩ / 510 kΩ battery divider to settle.
   pinMode(PIN_LSM6DS3TR_C_POWER, OUTPUT);
   digitalWrite(PIN_LSM6DS3TR_C_POWER, HIGH);
   delay(20);
