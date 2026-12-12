@@ -1,0 +1,15 @@
+--- a/variants/Seeed_XIAO_nRF52840_Sense/variant.cpp
++++ b/variants/Seeed_XIAO_nRF52840_Sense/variant.cpp
+@@ -57,10 +57,10 @@
+ 
+ void initVariant()
+ {
+-    // Disable reading of the BAT voltage.
++    // Keep READ_BAT_ENABLE low during charging and battery measurement.
+     // https://wiki.seeedstudio.com/XIAO_BLE#q3-what-are-the-considerations-when-using-xiao-nrf52840-sense-for-battery-charging
++    digitalWrite(VBAT_ENABLE, LOW);
+     pinMode(VBAT_ENABLE, OUTPUT);
+-    digitalWrite(VBAT_ENABLE, HIGH);
+ 
+     // Low charging current.
+     // https://wiki.seeedstudio.com/XIAO_BLE#battery-charging-current

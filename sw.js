@@ -1,13 +1,35 @@
-// NEVERREST service worker: app shell offline, network first for the page
-const C = 'nr-app-v1';
+// Cache the app shell and keep the published version network-first.
+const CACHE = 'nr-app-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg',
+  './band-sync.js', './band-storage.js', './ble.js', './protocol.js',
   'https://cdn.jsdelivr.net/npm/preact@10.24.3/dist/preact.module.js',
   'https://cdn.jsdelivr.net/npm/preact@10.24.3/hooks/dist/hooks.module.js',
   'https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.module.js'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)).catch(() => {}); return r; })
-    .catch(() => caches.match(e.request)));
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith('nr-app-') && key !== CACHE)
+    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  event.respondWith(fetch(request).then(response => {
+    if (response.ok || response.type === 'opaque') {
+      const copy = response.clone();
+      caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
+    }
+    return response;
+  }).catch(async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    const url = new URL(request.url);
+    const root = new URL(self.registration.scope);
+    if (request.mode === 'navigate' && url.origin === root.origin && url.pathname === root.pathname) {
+      return (await caches.match(new URL('index.html', root))) || Response.error();
+    }
+    return Response.error();
+  }));
 });

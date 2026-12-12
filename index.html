@@ -204,6 +204,8 @@ svg text{font:11px Inter,sans-serif;fill:#7b858c}
 import { h, render } from 'preact';
 import { useState, useEffect, useRef, useMemo } from 'preact/hooks';
 import htm from 'htm';
+import {bandSync} from './band-sync.js';
+import {openLog} from './band-storage.js';
 const html = htm.bind(h);
 
 // ───────────────────────── helpers
@@ -258,7 +260,7 @@ const DB = {
 
 // ───────────────────────── global store
 const store = {
-  s: { conn: 'off', mode: 'none', hr: 0, worn: null, battery: null, mv: null, steps: null, motion: 0, devName: '', fw: '', lastSync: ls.get('nr-lastsync', null), syncing: false, error: '', ver: 0, beat: 0, series: [], session: null, toast: '' },
+  s: { conn: 'off', mode: 'none', hr: 0, worn: null, battery: null, mv: null, steps: null, motion: 0, devName: '', fw: '', bandDevice: ls.get('nr-band-last', null), bandCount: null, bandUnknown: 0, historyNote: '', lastSync: null, syncing: false, error: '', ver: 0, beat: 0, series: [], session: null, toast: '' },
   subs: new Set(), set(p) { Object.assign(this.s, p); this.subs.forEach(f => f()); },
 };
 function useStore() { const [, f] = useState(0); useEffect(() => { const fn = () => f(x => x + 1); store.subs.add(fn); return () => store.subs.delete(fn); }, []); return store.s; }
@@ -406,80 +408,97 @@ function tickMinute() {
 }
 
 // ───────────────────────── Bluetooth
-const STD = { hrs: '0000180d-0000-1000-8000-00805f9b34fb', hrm: '00002a37-0000-1000-8000-00805f9b34fb', bas: '0000180f-0000-1000-8000-00805f9b34fb', bat: '00002a19-0000-1000-8000-00805f9b34fb', dis: '0000180a-0000-1000-8000-00805f9b34fb', fw: '00002a26-0000-1000-8000-00805f9b34fb' };
-const UUID = { svc: '7e5a0001-5e5a-4c1e-9a3b-6e6576657272', live: '7e5a0002-5e5a-4c1e-9a3b-6e6576657272', ctrl: '7e5a0003-5e5a-4c1e-9a3b-6e6576657272', hist: '7e5a0004-5e5a-4c1e-9a3b-6e6576657272' };
-function parseHrm(dv) { const f = dv.getUint8(0); let o = 1; const hr = f & 1 ? dv.getUint16(o, true) : dv.getUint8(o); o += f & 1 ? 2 : 1;
-  const contact = (f & 6) === 6 ? true : (f & 6) === 4 ? false : null; if (f & 8) o += 2;
-  const rr = []; if (f & 0x10) while (o + 1 < dv.byteLength) { rr.push(dv.getUint16(o, true) / 1024 * 1000); o += 2; } return { hr, rr, contact }; }
+const bandLog = openLog().catch(() => null);
+const bandSyncKey = id => 'nr-band-sync:' + id;
+async function loadBandStatus(id) {
+  try {
+    const db = await bandLog;
+    if (!db || !id) return;
+    const {count, unknown} = await db.status(id);
+    if (store.s.bandDevice === id) store.set({bandCount: count, bandUnknown: unknown});
+  } catch {
+    store.set({error: 'Der Browser konnte den gespeicherten Verlauf nicht öffnen.'});
+  }
+}
+const band = bandSync({
+  log: bandLog,
+  onLink(state, device) {
+    Demo.stop();
+    const s = store.s;
+    if (state === 'attached') {
+      ls.set('nr-band-last', device.id);
+      ls.set('nr-band-auto', device.id);
+      ls.set('nr-real', true);
+      const changed = s.bandDevice !== device.id;
+      store.set({
+        bandDevice: device.id, demoData: false, mode: 'ble', conn: 'on', devName: device.name || 'NEVERREST',
+        fw: '', error: '', historyNote: '', lastSync: ls.get(bandSyncKey(device.id), null),
+        ...(changed ? {bandCount: null, bandUnknown: 0} : {}),
+      });
+      loadBandStatus(device.id);
+      return;
+    }
+    store.set({
+      conn: state === 'idle' ? 'off' : 'connecting', mode: state === 'idle' ? 'none' : 'ble',
+      syncing: false, hr: 0, motion: null, battery: null, mv: null, worn: null, steps: null, series: [],
+      ...(state === 'retry' ? {historyNote: 'Verbindung unterbrochen. Das Armband zeichnet weiter auf.'} : {}),
+    });
+  },
+  onLive(frame) {
+    const s = store.s;
+    store.set({
+      hr: frame.bpm || 0, motion: frame.motion, battery: frame.battery, mv: frame.mv,
+      beat: s.beat + 1, series: s.series.concat(frame.bpm).slice(-75),
+    });
+    if (s.session && frame.bpm) {
+      const session = s.session, P = derived();
+      session.n++;
+      session.sum += frame.bpm;
+      session.max = Math.max(session.max, frame.bpm);
+      session.kcal += kcalMin(frame.bpm, P) / 15;
+      session.trimp += trimpMin(frame.bpm, 58, P.max) / 15;
+    }
+  },
+  onStatus(status) {
+    const update = {};
+    if (status.changed) Object.assign(update, {
+      ver: store.s.ver + 1, bandCount: status.count, bandUnknown: status.unknown,
+    });
+    if (status.syncing != null) update.syncing = status.syncing;
+    if (status.note) update.historyNote = status.note;
+    if (status.at) {
+      ls.set(bandSyncKey(store.s.bandDevice), status.at);
+      update.lastSync = status.at;
+    }
+    store.set(update);
+  },
+  onError(message) { store.set({error: message}); },
+});
+
+const bluetoothHelp = 'Öffne die App in Chrome auf Android, macOS, Windows oder ChromeOS und schalte Bluetooth ein. Safari auf dem iPhone unterstützt Web Bluetooth nicht.';
 const BLE = {
-  device: null, ctrl: null, retry: 0, manual: false, histBuf: [], histTimer: 0,
-  get supported() { return !!navigator.bluetooth; },
+  get supported() { return band.supported(); },
   async request() {
-    store.set({ error: '' });
-    if (!this.supported) { store.set({ error: /iPhone|iPad/.test(navigator.userAgent) ? 'Safari kann kein Bluetooth. Öffne diese Seite in der kostenlosen App „Bluefy – Web BLE Browser“.' : 'Dieser Browser unterstützt kein Web Bluetooth. Nutze Chrome auf Android, Windows, macOS oder ChromeOS.' }); return; }
+    if (!this.supported) { store.set({error: bluetoothHelp}); return; }
+    store.set({error: '', choosing: true});
     try {
-      const device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'NEVERREST' }, { services: [STD.hrs] }], optionalServices: [STD.hrs, STD.bas, STD.dis, UUID.svc] });
-      this.attach(device); ls.set('nr-dev', device.id); await this.setup();
+      await band.choose();
     } catch (e) {
-      if (e.name === 'NotFoundError') return;   // Auswahl abgebrochen
-      store.set({ conn: 'off', error: e.name === 'SecurityError' ? 'Bluetooth ist in dieser Ansicht blockiert. Öffne die App über ihre eigene HTTPS-Adresse (siehe Anleitung).' : `Verbindung fehlgeschlagen: ${e.message}` });
+      if (e.name !== 'NotFoundError') store.set({error: 'Bluetooth: ' + e.message});
+    } finally {
+      store.set({choosing: false});
     }
   },
-  attach(d) { this.device = d; this.manual = false; d.addEventListener('gattserverdisconnected', () => this.onDisc()); },
-  async setup() {
-    Demo.stop(); live.src = 'ble';
-    store.set({ conn: 'connecting', mode: 'ble', devName: this.device.name || 'NEVERREST' });
-    const server = await this.device.gatt.connect();
-    const hrC = await (await server.getPrimaryService(STD.hrs)).getCharacteristic(STD.hrm);
-    hrC.addEventListener('characteristicvaluechanged', e => onHrm(parseHrm(e.target.value))); await hrC.startNotifications();
-    try { const b = await (await server.getPrimaryService(STD.bas)).getCharacteristic(STD.bat); store.set({ battery: (await b.readValue()).getUint8(0) });
-      b.addEventListener('characteristicvaluechanged', e => store.set({ battery: e.target.value.getUint8(0) })); await b.startNotifications(); } catch { }
-    try { const f = await (await server.getPrimaryService(STD.dis)).getCharacteristic(STD.fw); store.set({ fw: new TextDecoder().decode(await f.readValue()) }); } catch { }
-    const nr = await server.getPrimaryService(UUID.svc);
-    const lv = await nr.getCharacteristic(UUID.live); lv.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; onLive({ steps: v.getUint32(0, true), active: v.getUint16(4, true), motion: v.getUint8(6), worn: !!v.getUint8(7), mv: v.getUint16(10, true) }); }); await lv.startNotifications();
-    this.ctrl = await nr.getCharacteristic(UUID.ctrl);
-    const hi = await nr.getCharacteristic(UUID.hist); hi.addEventListener('characteristicvaluechanged', e => this.onHist(e.target.value)); await hi.startNotifications();
-    await this.cmd(0x02, Math.floor(Date.now() / 1000));
-    this.retry = 0; store.set({ conn: 'on' });
-    if (await hasDemo()) store.set({ askDemo: true });
-    await this.sync();
+  sync() { return band.sync(); },
+  disconnect() {
+    ls.set('nr-band-auto', null);
+    store.set({error: '', historyNote: '', session: null});
+    return band.stop();
   },
-  async cmd(c, v = 0) { const b = new ArrayBuffer(5), d = new DataView(b); d.setUint8(0, c); d.setUint32(1, v >>> 0, true); if (this.ctrl.writeValueWithResponse) await this.ctrl.writeValueWithResponse(b); else await this.ctrl.writeValue(b); },
-  async sync() {
-    if (store.s.mode !== 'ble' || store.s.conn !== 'on') return;
-    const since = Math.max(ls.get('nr-lastsync-min', 0), nowMin() - 7 * 1440); this.histBuf = []; store.set({ syncing: true });
-    clearTimeout(this.histTimer); this.histTimer = setTimeout(() => this.finishHist(), 30000);
-    try { await this.cmd(0x01, since); } catch (e) { store.set({ syncing: false, error: 'Synchronisierung fehlgeschlagen.' }); }
-  },
-  onHist(dv) {
-    for (let o = 0; o + 10 <= dv.byteLength; o += 10) {
-      const t = dv.getUint32(o, true); if (t === 0xFFFFFFFF) { this.finishHist(); return; }
-      this.histBuf.push({ t, hr: dv.getUint8(o + 4), rmssd: dv.getUint8(o + 5), steps: dv.getUint16(o + 6, true), motion: dv.getUint8(o + 8), worn: dv.getUint8(o + 9), src: 'sync' });
-    }
-    clearTimeout(this.histTimer); this.histTimer = setTimeout(() => this.finishHist(), 5000);
-  },
-  async finishHist() {
-    clearTimeout(this.histTimer); const rows = this.histBuf; this.histBuf = [];
-    if (rows.length) await DB.putMin(rows, false);
-    const last = rows.length ? Math.max(...rows.map(r => r.t)) : nowMin() - 1; ls.set('nr-lastsync-min', last); ls.set('nr-lastsync', Date.now());
-    invalidate(); store.set({ syncing: false, lastSync: Date.now(), ver: store.s.ver + 1 });
-    if (rows.length) toast(`${rows.length} Minuten synchronisiert`);
-  },
-  onDisc() {
-    if (store.s.mode !== 'ble') return;
-    store.set({ conn: this.manual ? 'off' : 'connecting', hr: 0 });
-    if (this.manual) return;
-    const wait = Math.min(30000, 1000 * 2 ** this.retry++);
-    setTimeout(() => { if (!this.manual && this.device) this.setup().catch(() => this.onDisc()); }, wait);
-  },
-  disconnect() { this.manual = true; try { this.device?.gatt.disconnect(); } catch { } store.set({ conn: 'off', mode: 'none', hr: 0 }); },
   async restore() {
-    if (!navigator.bluetooth?.getDevices) return false;
-    try { const id = ls.get('nr-dev', null); const d = (await navigator.bluetooth.getDevices()).find(x => x.id === id); if (!d) return false;
-      this.attach(d); store.set({ conn: 'connecting', mode: 'ble', devName: d.name || 'NEVERREST' });
-      if (d.watchAdvertisements) { const ac = new AbortController(); d.addEventListener('advertisementreceived', () => { ac.abort(); this.setup().catch(() => this.onDisc()); }, { once: true }); await d.watchAdvertisements({ signal: ac.signal }); }
-      else await this.setup();
-      return true; } catch { return false; }
+    if (!this.supported) return false;
+    try { return await band.resume(ls.get('nr-band-auto', null)); }
+    catch { return false; }
   },
 };
 
@@ -516,7 +535,7 @@ const Demo = {
   start() {
     if (store.s.mode === 'ble') BLE.disconnect();
     live.src = 'demo'; this.steps = 6000 + Math.round(hash(nowMin()) * 2000);
-    store.set({ mode: 'demo', conn: 'on', devName: 'Demo-Tracker', fw: 'Demo', battery: 78, mv: 3980, error: '' });
+    store.set({ bandDevice: null, series: [], mode: 'demo', conn: 'on', devName: 'Demo-Tracker', fw: 'Demo', battery: 78, mv: 3980, error: '' });
     clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 1000); this.tick();
   },
   stop() { clearInterval(this.timer); if (store.s.mode === 'demo') store.set({ mode: 'none', conn: 'off', hr: 0 }); },
@@ -558,7 +577,7 @@ function Dial({ value, max = 100, color, label, unit = '' }) {
 function LineChart({ pts, h = 140, color = 'var(--ice)', yMin, yMax, labels, refLine, area }) {
   const ref = useRef(), W = useW(ref); const L = 30, R = 6, T = 8, B = labels ? 20 : 6;
   const vals = pts.map(p => p.v).filter(v => v != null); if (!vals.length) return html`<div ref=${ref} class="fig mute sm" style=${{ height: h + 'px', display: 'grid', placeItems: 'center' }}>Noch keine Daten</div>`;
-  const lo = yMin ?? Math.floor(Math.min(...vals) / 10) * 10, hi = yMax ?? (Math.ceil(Math.max(...vals) / 10) * 10 || lo + 10);
+  const lo = yMin ?? Math.floor(Math.min(...vals) / 10) * 10, hi = yMax ?? Math.max(lo + 10, Math.ceil(Math.max(...vals) / 10) * 10);
   const x = i => L + (W - L - R) * (pts.length < 2 ? 0.5 : i / (pts.length - 1)), y = v => T + (h - T - B) * (1 - (v - lo) / (hi - lo || 1));
   let d = '', pen = false; pts.forEach((p, i) => { if (p.v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; });
   const ticks = [lo, Math.round((lo + hi) / 2), hi];
@@ -568,6 +587,8 @@ function LineChart({ pts, h = 140, color = 'var(--ice)', yMin, yMax, labels, ref
     ${area && html`<defs><linearGradient id=${'a' + area.replace('#', '')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color=${area} stop-opacity=".35"/><stop offset="1" stop-color=${area} stop-opacity="0"/></linearGradient></defs>
       ${d.split('M').filter(Boolean).map(seg => { const pts2 = seg.split('L'); const x0 = pts2[0].split(',')[0], x1 = pts2[pts2.length - 1].split(',')[0]; return html`<path d=${`M${seg}L${x1},${h - B}L${x0},${h - B}Z`} fill=${`url(#a${area.replace('#', '')})`}/>`; })}`}
     <path d=${d} fill="none" stroke=${color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p, i) => p.v != null && pts[i-1]?.v == null && pts[i+1]?.v == null
+      ? html`<circle cx=${x(i)} cy=${y(p.v)} r="2.5" fill=${color}/>` : null)}
     ${labels && labels.map(([i, t]) => html`<text x=${x(i)} y=${h - 4} text-anchor=${i === 0 ? 'start' : i >= pts.length - 1 ? 'end' : 'middle'}>${t}</text>`)}
   </svg></div>`;
 }
@@ -802,9 +823,10 @@ function Live({ go }) {
     <section class="hero" style=${{ '--glow': z >= 0 ? ZCOL[z] : '#ff7d7d' }}>
       <div style="position:relative">${s.hr && html`<div class="pulse" key=${s.beat}></div>`}
         <div class="hr-ring"><${BigRing} value=${s.hr || null} max=${P.max} color=${z >= 0 ? ZCOL[z] : '#ff7d7d'} label=${s.hr ? (z >= 0 ? `bpm · Zone ${z + 1} · ${Math.round(s.hr / P.max * 100)} %` : 'bpm · Ruhe') : s.worn === false ? 'Kein Hautkontakt' : 'Suche Puls …'} unit=""/></div></div>
-      <div class="state"><svg key=${s.beat} class=${'heart' + (s.hr ? ' b' : '')} style="width:16px;height:16px;margin:0" viewBox="0 0 24 24"><path d=${P_.heart}/></svg>${['Locker', 'Grundlage', 'Ausdauer', 'Schwelle', 'Maximal'][z] || 'Ruhepuls-Bereich'}</div>
+      <div class="state"><svg key=${s.beat} class=${'heart' + (s.hr ? ' b' : '')} style="width:16px;height:16px;margin:0" viewBox="0 0 24 24"><path d=${P_.heart}/></svg>${s.bandDevice && !s.hr ? 'Puls noch nicht verfügbar' : ['Locker', 'Grundlage', 'Ausdauer', 'Schwelle', 'Maximal'][z] || 'Ruhepuls-Bereich'}</div>
       <div class="zl">${ZCOL.map((c, i) => html`<div class=${i === z ? 'on' : ''} style=${i === z ? { background: c, boxShadow: `0 0 14px ${c}` } : null}><b>Z${i + 1}</b>${Math.round(P.max * ZONES[i][0])}+</div>`)}</div>
     </section>
+    ${s.bandDevice && html`<${BandReadings}/>`}
     <div class="card"><div class="row"><h2>Letzte 5 Minuten</h2><span class="sm mute">${s.steps != null ? de(s.steps) + ' Schritte' : ''}</span></div>
       <div style="margin-top:8px"><${LineChart} pts=${s.series.map(v => ({ v }))} color="var(--low)" h=${120}/></div></div>
     ${se ? html`<div class="card"><div class="row"><h2>${se.type}</h2><span class="num" style="font-size:22px">${pad(Math.floor(el / 3600))}:${pad(Math.floor(el / 60) % 60)}:${pad(el % 60)}</span></div>
@@ -903,14 +925,103 @@ function TrackerArt({ on }) {
     <g transform="translate(40 62) scale(.62)" fill="#08090a"><path d="M2 37 L13 25 L17 27 L23 17 L27 20 L35 5 L41 13 L44 11 L51 21 L55 20 L62 37 Z"/></g>
     <text x="60" y="103" text-anchor="middle" style="font:700 7px Inter;fill:#0b0b0c;letter-spacing:1px">NEVERREST</text></svg>`;
 }
+const TRACKER_METRICS = [
+  {key: 'bpm', label: 'Puls', unit: 'bpm', color: 'var(--low)'},
+  {key: 'motion', label: 'Bewegung', unit: 'mg', color: 'var(--ice)'},
+  {key: 'battery', label: 'Akku', unit: '%', color: 'var(--good)'},
+];
+
+function BandReadings({pulse = false}) {
+  const s = useStore();
+  const values = [
+    ...(pulse ? [['Puls', s.hr || null, 'bpm']] : []),
+    ['Bewegung', s.motion, 'mg'],
+    ['Akku', s.battery, '%'],
+  ];
+  return html`<div class="card">${values.map(([label, value, unit]) => html`
+    <div class="kv"><span>${label}</span><b data-reading=${label}>${value == null ? '–' : de(value) + ' ' + unit}</b></div>`)}
+    <p class="xs mute" style="margin:8px 0 0">${s.mv == null ? 'Akkuanzeige geschätzt' : 'Akkuspannung ' + de(s.mv / 1000, 2) + ' V · Prozent geschätzt'}</p>
+  </div>`;
+}
+
+function BandHome({go}) {
+  const s = useStore();
+  return html`<div class="wmk"><${Mark}/><span>NEVERREST</span></div>
+    <div class="card"><div class="row"><b>Dein Armband</b><span class="sm mute">${s.conn === 'on' ? 'Verbunden' : s.conn === 'connecting' ? 'Verbinde …' : 'Offline'}</span></div></div>
+    <${BandReadings} pulse=${true}/>
+    <div class="grid2"><button class="btn i" onClick=${() => go(s.conn === 'on' ? 'live' : 'device')}>${s.conn === 'on' ? 'Live ansehen' : 'Zum Gerät'}</button>
+    <button class="btn g" onClick=${() => go('trends')}>Verlauf öffnen</button></div>`;
+}
+
+function BandTrends() {
+  const s = useStore();
+  const [metric, setMetric] = useState('bpm');
+  const [minutes, setMinutes] = useState(60);
+  const [history, setHistory] = useState({rows: [], end: nowMin()});
+  useEffect(() => {
+    let current = true;
+    const end = nowMin();
+    bandLog.then(db => db?.range(s.bandDevice, (end - minutes + 1) * 60, end * 60 + 59))
+      .then(rows => { if (current) setHistory({rows: rows || [], end}); })
+      .catch(() => { if (current) setHistory({rows: [], end}); });
+    return () => { current = false; };
+  }, [s.bandDevice, s.ver, minutes]);
+  const m = TRACKER_METRICS.find(item => item.key === metric);
+  const size = minutes === 60 ? 1 : 10;
+  const start = history.end - minutes + 1;
+  const buckets = Array.from({length: minutes / size}, () => []);
+  const samples = history.rows.filter(row => row[metric] != null && row.time >= start * 60);
+  for (const row of samples) buckets[Math.floor((Math.floor(row.time / 60) - start) / size)]?.push(row[metric]);
+  const pts = buckets.map(items => ({v: items.length ? Math.round(mean(items)) : null}));
+  const labels = [0, Math.floor(buckets.length / 2), buckets.length - 1].map(i => [i, hm(start + i * size)]);
+  const last = samples.at(-1);
+  return html`<h1>Verlauf</h1>
+    <div class="card">
+      <div class="row"><h2>Armbanddaten</h2><span class="xs mute">${de(samples.length)} Messpunkte</span></div>
+      <div class="types" role="group" aria-label="Messwert">
+        ${TRACKER_METRICS.map(item => html`<button class=${metric === item.key ? 'on' : ''} aria-pressed=${metric === item.key} onClick=${() => setMetric(item.key)}>${item.label}</button>`)}
+      </div>
+      <div class="types" role="group" aria-label="Zeitraum">
+        ${[[60, '1 Stunde'], [1440, '24 Stunden']].map(([value, name]) => html`<button class=${minutes === value ? 'on' : ''} aria-pressed=${minutes === value} onClick=${() => setMinutes(value)}>${name}</button>`)}
+      </div>
+      <div aria-label=${m.label + ' im Zeitverlauf'}><${LineChart} pts=${pts} color=${m.color} labels=${labels} h=${164} yMin=${metric === 'battery' ? 0 : null} yMax=${metric === 'battery' ? 100 : null}/></div>
+      ${last && html`<div class="kv"><span>Letzter Messwert · ${hm(Math.floor(last.time / 60))}</span><b>${de(last[metric])} ${m.unit}</b></div>`}
+    </div>
+    <${BandSyncStatus}/>`;
+}
+
+function BandSyncStatus() {
+  const s = useStore();
+  if (!s.bandDevice) return null;
+  return html`<p class="sm mute" role="status">${s.historyNote || 'Fehlende Messpunkte werden beim Verbinden ergänzt.'}
+    ${s.bandUnknown ? ' ' + de(s.bandUnknown) + ' Messpunkte ohne Uhrzeit sind im Export verfügbar.' : ''}</p>`;
+}
+
+function BandHealth() {
+  return html`<h1>Gesundheit</h1><div class="card"><p class="sm mute" style="margin:0">Für Schlafphasen, Herzfrequenzvariabilität und biologisches Alter fehlen der aktuellen Firmware die nötigen Messdaten. Deine verfügbaren Messwerte findest du im Verlauf.</p></div>`;
+}
+
 function Device({ go }) {
   const s = useStore(); const [p, setP] = useState({ ...profile }), [count, setCount] = useState(null), [confirm, setConfirm] = useState(null), [copied, setCopied] = useState('');
-  useEffect(() => { DB.count().then(setCount); }, [s.ver]);
+  useEffect(() => { if (!s.bandDevice) DB.count().then(setCount); }, [s.ver, s.bandDevice]);
   const saveP = e => { e.preventDefault(); profile = { ...p, birthYear: +p.birthYear, weight: +p.weight, height: +p.height, maxHr: +p.maxHr || 0, sleepGoal: +p.sleepGoal, stepGoal: +p.stepGoal }; ls.set('nr-profile', profile); invalidate(); store.set({ ver: s.ver + 1 }); toast('Profil gespeichert'); };
-  const exportData = async () => { const data = JSON.stringify({ app: 'NEVERREST', exported: new Date().toISOString(), profile, ...(await DB.all()) });
+  const exportData = async () => { const data = JSON.stringify({ app: 'NEVERREST', exported: new Date().toISOString(), profile, ...(await DB.all()), armband: await (await bandLog)?.all() || [] });
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `neverrest-${today()}.json`; a.click(); toast('Export erstellt'); }
     catch { } try { await navigator.clipboard.writeText(data); setCopied('Daten auch in die Zwischenablage kopiert.'); } catch { } };
-  const doClear = async (demoOnly) => { setConfirm(null); await DB.clear(demoOnly); if (!demoOnly) { ls.set('nr-lastsync-min', nowMin() - 1440); } invalidate(); store.set({ ver: s.ver + 1, askDemo: false }); toast(demoOnly ? 'Demo-Daten gelöscht' : 'Alle Daten gelöscht'); };
+  const doClear = async demoOnly => {
+    setConfirm(null);
+    if (!demoOnly) {
+      await BLE.disconnect();
+      try { await (await bandLog)?.clear(); }
+      catch { toast('Armbanddaten konnten nicht gelöscht werden.'); return; }
+      if (s.bandDevice) ls.set(bandSyncKey(s.bandDevice), null);
+    }
+    await DB.clear(demoOnly);
+    invalidate();
+    store.set({ver: s.ver + 1, askDemo: false, demoData: false,
+      ...(!demoOnly ? {bandCount: 0, bandUnknown: 0, lastSync: null} : {})});
+    toast(demoOnly ? 'Demo-Daten gelöscht' : 'Alle lokalen Daten gelöscht');
+  };
   const F = (k, label, type = 'number', extra = {}) => html`<label class="field"><span>${label}</span><input id=${'p-' + k} type=${type} value=${p[k]} onInput=${e => setP({ ...p, [k]: e.target.value })} ...${extra}/></label>`;
   const st = { on: 'Verbunden', connecting: 'Verbinde …', off: 'Nicht verbunden' }[s.conn];
   return html`<div class="daynav" style="justify-content:flex-start;gap:4px"><button class="ib" onClick=${() => go('today')} aria-label="Zurück"><${Ic} n="left"/></button><b style="font-size:20px">Gerät</b></div>
@@ -919,15 +1030,15 @@ function Device({ go }) {
         <div class="sm mute" style="margin-top:2px">${s.devName || 'NEVERREST Tracker'}${s.mode === 'demo' ? ' · simuliert' : ''}</div>
         ${s.battery != null && s.conn === 'on' && html`<div class="num" style="font-size:22px;margin-top:6px">${s.battery} %<span class="xs mute" style="font-family:Inter;font-weight:500"> Akku${s.mv ? ` · ${de(s.mv / 1000, 2)} V` : ''}</span></div>`}</div></div>
     ${s.error && html`<div class="note warn" role="alert">${s.error}</div>`}
-    ${!BLE.supported && html`<div class="note">Web Bluetooth gibt es in Chrome und Edge auf Android, Windows, macOS und ChromeOS. Auf dem iPhone geht es mit der kostenlosen App „Bluefy – Web BLE Browser“ (Safari kann es nicht).</div>`}
+    ${!BLE.supported && html`<div class="note">${bluetoothHelp}</div>`}
     <div style="display:grid;gap:8px;margin-bottom:12px">
       ${s.mode === 'ble' && s.conn !== 'off' ? html`<button class="btn g full" onClick=${() => BLE.sync()} disabled=${s.syncing || s.conn !== 'on'}><${Ic} n="sync"/>${s.syncing ? 'Synchronisiere …' : 'Jetzt synchronisieren'}</button>
-          <button class="btn g full" onClick=${() => BLE.cmd(0x03).then(() => toast('Schrittzähler zurückgesetzt')).catch(() => { })}>Schrittzähler am Tracker zurücksetzen</button>
           <button class="btn r full" onClick=${() => BLE.disconnect()}>Trennen</button>`
-        : html`<button class="btn i full" onClick=${() => BLE.request()}><${Ic} n="bt"/>NEVERREST verbinden</button>
+        : html`<button class="btn i full" onClick=${() => BLE.request()} disabled=${s.choosing}><${Ic} n="bt"/>NEVERREST verbinden</button>
           ${s.mode === 'demo' ? html`<button class="btn g full" onClick=${() => Demo.stop()}>Demo-Tracker stoppen</button>` : html`<button class="btn g full" onClick=${() => Demo.start()}>Demo-Tracker starten</button>`}`}
     </div>
-    <div class="card">${[['Firmware', s.fw || '–'], ['Hautkontakt', s.worn == null ? '–' : s.worn ? 'Ja' : 'Nein'], ['Letzte Synchronisierung', s.lastSync ? new Date(s.lastSync).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : 'noch nie'], ['Gespeicherte Minuten', count == null ? '–' : de(count)]].map(([a, b]) => html`<div class="kv"><span>${a}</span><span>${b}</span></div>`)}</div>
+    <${BandSyncStatus}/>
+    <div class="card">${(s.bandDevice ? [['Letzte Synchronisierung', s.lastSync ? new Date(s.lastSync).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'}) : 'noch nie'], ['Gespeicherte Messpunkte', s.bandCount == null ? '–' : de(s.bandCount)]] : [['Firmware', s.fw || '–'], ['Hautkontakt', s.worn == null ? '–' : s.worn ? 'Ja' : 'Nein'], ['Letzte Synchronisierung', s.lastSync ? new Date(s.lastSync).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : 'noch nie'], ['Gespeicherte Minuten', count == null ? '–' : de(count)]]).map(([a, b]) => html`<div class="kv"><span>${a}</span><span>${b}</span></div>`)}</div>
     <form class="card" onSubmit=${saveP}><h2 style="margin-bottom:12px">Profil</h2>
       ${F('name', 'Name', 'text', { autocomplete: 'given-name' })}
       <div class="grid2">${F('birthYear', 'Geburtsjahr', 'number', { min: 1920, max: 2020 })}<label class="field"><span>Geschlecht</span><select id="p-sex" value=${p.sex} onChange=${e => setP({ ...p, sex: e.target.value })}><option value="m">männlich</option><option value="w">weiblich</option></select></label></div>
@@ -941,7 +1052,7 @@ function Device({ go }) {
         <button class="btn g full" onClick=${() => setConfirm('demo')}>Demo-Daten löschen</button><button class="btn r full" onClick=${() => setConfirm('all')}>Alle Daten löschen</button></div></div>
     <p class="xs mute" style="padding:0 4px">NEVERREST ist kein Medizinprodukt. Erholung, Belastung, Schlafphasen und Kalorien sind Schätzungen und ersetzen keine ärztliche Beratung.</p>
     ${confirm && html`<div class="modal"><div class="sheet" role="alertdialog" aria-label="Löschen bestätigen"><h2>${confirm === 'all' ? 'Alle Daten löschen?' : 'Demo-Daten löschen?'}</h2>
-      <p class="sm mute">${confirm === 'all' ? 'Alle Minuten, Schlafdaten und Trainings auf diesem Gerät werden endgültig entfernt. Das lässt sich nicht rückgängig machen.' : 'Nur die simulierten Beispieldaten werden entfernt. Echte Messwerte bleiben erhalten.'}</p>
+      <p class="sm mute">${confirm === 'all' ? 'Alle lokal gespeicherten Messwerte und Trainings werden gelöscht. Beim erneuten Verbinden kann die App Daten aus dem Speicher des Armbands wieder laden.' : 'Nur die simulierten Beispieldaten werden entfernt. Echte Messwerte bleiben erhalten.'}</p>
       <button class="btn r full" onClick=${() => doClear(confirm === 'demo')}>Löschen</button><button class="btn full" style="margin-top:6px" onClick=${() => setConfirm(null)}>Abbrechen</button></div></div>`}`;
 }
 
@@ -1042,14 +1153,14 @@ function App() {
   return html`<div class="app">
     ${!detail && html`<div class="top2">
       <button class="av" onClick=${() => go('device')} aria-label="Profil und Gerät">${profile.name ? profile.name.trim()[0].toUpperCase() : html`<${Mark}/>`}</button>
-      ${tab === 'today' ? html`<div class="datep"><button onClick=${() => setK(addDays(k, -1))} aria-label="Vorheriger Tag"><${Ic} n="left"/></button><b>${shortDay(k)}</b><button disabled=${k >= today()} onClick=${() => setK(addDays(k, 1))} aria-label="Nächster Tag"><${Ic} n="right"/></button></div>` : html`<span></span>`}
+      ${tab === 'today' && !s.bandDevice ? html`<div class="datep"><button onClick=${() => setK(addDays(k, -1))} aria-label="Vorheriger Tag"><${Ic} n="left"/></button><b>${shortDay(k)}</b><button disabled=${k >= today()} onClick=${() => setK(addDays(k, 1))} aria-label="Nächster Tag"><${Ic} n="right"/></button></div>` : html`<span></span>`}
       <button class="batt" onClick=${() => go('device')} aria-label=${'Tracker: ' + (s.conn === 'on' ? 'verbunden' : 'nicht verbunden')}>${s.conn === 'on' && s.battery != null ? s.battery + ' %' : s.conn === 'connecting' ? '…' : 'Offline'}<span style="position:relative;display:grid"><${Ic} n="watch"/><span class=${'dot ' + (s.conn === 'on' ? 'on' : s.conn === 'connecting' ? 'wait' : '')} style="position:absolute;right:-2px;top:-2px;width:7px;height:7px"></span></span></button></div>`}
     ${IOS_NO_BLE && !s.iosHint && html`<div class="banner" style="flex-wrap:wrap;border-color:rgba(255,211,110,.35);background:rgba(255,211,110,.07)">
-      <span style="flex:1 1 220px"><b>iPhone:</b> Safari kann kein Bluetooth. Öffne diese Seite in der kostenlosen App <b>„Bluefy – Web BLE Browser“</b>, dann verbindet sich dein Tracker.</span>
-      <span style="display:flex;gap:12px;margin-left:auto"><button style="color:var(--ice)" onClick=${async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast('Link kopiert. In Bluefy einfügen.'); } catch { toast(location.href.split('#')[0]); } }}>Link kopieren</button>
+      <span style="flex:1 1 220px"><b>iPhone:</b> Öffne den Link in Chrome auf Android oder am Computer, um dein Armband zu verbinden.</span>
+      <span style="display:flex;gap:12px;margin-left:auto"><button style="color:var(--ice)" onClick=${async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast('Link kopiert.'); } catch { toast(location.href.split('#')[0]); } }}>Link kopieren</button>
       <button class="mute" onClick=${() => store.set({ iosHint: true })} aria-label="Hinweis ausblenden">✕</button></span></div>`}
     ${isDemoData && tab !== 'device' && !detail && html`<div class="demo"><span class="dot wait"></span><span>Demo-Daten</span><button onClick=${() => go('device')}>Tracker verbinden →</button></div>`}
-    ${tab === 'today' && html`<${Today} k=${k} setK=${setK} go=${go}/>`}${tab === 'live' && html`<${Live} go=${go}/>`}${detail && html`<${Detail} key=${tab} kind=${tab.slice(2)} k=${k} setK=${setK} go=${go}/>`}${tab === 'trends' && html`<${Trends}/>`}${tab === 'device' && html`<${Device} go=${go}/>`}${tab === 'health' && html`<${Health} go=${go}/>`}
+    ${tab === 'today' && (s.bandDevice ? html`<${BandHome} go=${go}/>` : html`<${Today} k=${k} setK=${setK} go=${go}/>`)}${tab === 'live' && html`<${Live} go=${go}/>`}${detail && (s.bandDevice ? html`<${BandHealth}/>` : html`<${Detail} key=${tab} kind=${tab.slice(2)} k=${k} setK=${setK} go=${go}/>`)}${tab === 'trends' && (s.bandDevice ? html`<${BandTrends}/>` : html`<${Trends}/>`)}${tab === 'device' && html`<${Device} go=${go}/>`}${tab === 'health' && (s.bandDevice ? html`<${BandHealth}/>` : html`<${Health} go=${go}/>`)}
     <div class="tabs"><nav>${TABS.map(([id, l, ic]) => html`<button class=${'tab' + (navOn === id ? ' on' : '')} aria-current=${navOn === id ? 'page' : null} onClick=${() => go(id)}><${Ic} n=${ic}/>${l}</button>`)}</nav></div>
     ${s.askDemo && html`<div class="modal"><div class="sheet" role="dialog" aria-label="Demo-Daten"><h2>Tracker verbunden</h2><p class="sm mute">In der App liegen noch Beispieldaten vom Demo-Tracker. Sollen sie gelöscht werden, damit nur deine echten Messwerte zählen?</p>
       <button class="btn w full" onClick=${async () => { await DB.clear(true); invalidate(); store.set({ askDemo: false, demoData: false, ver: s.ver + 1 }); toast('Demo-Daten gelöscht'); }}>Beispieldaten löschen</button><button class="btn full" style="margin-top:6px" onClick=${() => store.set({ askDemo: false })}>Behalten</button></div></div>`}
@@ -1061,12 +1172,14 @@ function App() {
   await DB.open();
   const n = await DB.count();
   if (!n && !ls.get('nr-real', false)) { await seedDemo(21); }
-  store.set({ demoData: await hasDemo() });
+  const id = store.s.bandDevice;
+  store.set({demoData: !id && await hasDemo(), lastSync: id ? ls.get(bandSyncKey(id), null) : null});
+  if (id) loadBandStatus(id);
   render(html`<${App}/>`, document.getElementById('app'));
   const restored = await BLE.restore();
-  if (!restored && store.s.demoData) Demo.start();
-  setInterval(tickMinute, 5000);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  if (!restored && store.s.demoData && store.s.conn === 'off') Demo.start();
+  setInterval(() => { if (store.s.mode === 'demo') tickMinute(); }, 5000);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => { });
 })();
 </script>
 </body>
