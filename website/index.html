@@ -121,18 +121,11 @@ function rr(w: number, h: number, r: number, p?: any) {
   s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false);
   return s;
 }
-function circ(x: number, y: number, r: number, p?: any) { const s = p || new T.Path(); s.absarc(x, y, r, 0, Math.PI * 2, false); return s; }
 function ext(shape: any, depth: number, bev = 0.03, seg = 4, cs = 40) {
   const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: seg, curveSegments: cs });
   g.rotateX(-Math.PI / 2); g.translate(0, bev, 0); return g;
 }
 function mk(geo: any, mat: any, x = 0, y = 0, z = 0) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); return m; }
-function poly(pts: number[][], s: number) {
-  const sh = new T.Shape(); pts.forEach(([px, py], i) => { const X = (px - 32) * s, Y = -(py - 21) * s; i ? sh.lineTo(X, Y) : sh.moveTo(X, Y); }); return sh;
-}
-const MTN = [[2, 37], [13, 25], [17, 27], [23, 17], [27, 20], [35, 5], [41, 13], [44, 11], [51, 21], [55, 20], [62, 37]];
-const CAP = [[35, 5], [30.57, 13.3], [33, 12], [35.5, 15], [38, 11.2], [41, 13]];
-
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!; draw(g);
   const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; (t as any).redraw = () => { g.clearRect(0, 0, w, h); draw(g); t.needsUpdate = true; }; return t;
@@ -153,33 +146,17 @@ function bandGeo(L: number, Rb: number, w = 1.95, t = 0.1, tip = 0) {
   g.computeVertexNormals(); return g;
 }
 const bandAt = (s: number, Rb: number) => { const a = s / Rb; return { x: Rb * Math.sin(a), y: Rb * Math.cos(a) - Rb, a }; };
-function rrAt(cx: number, cy: number, w: number, h: number, r: number) {
-  const p = new T.Path(); const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2;
-  p.moveTo(x0 + r, y0); p.lineTo(x1 - r, y0); p.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0, false); p.lineTo(x1, y1 - r); p.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2, false);
-  p.lineTo(x0 + r, y1); p.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI, false); p.lineTo(x0, y0 + r); p.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5, false); return p;
-}
-function nShape(sc: number) {
-  const P = [[-0.25, -0.3], [-0.13, -0.3], [-0.13, 0.1], [0.13, -0.3], [0.25, -0.3], [0.25, 0.3], [0.13, 0.3], [0.13, -0.1], [-0.13, 0.3], [-0.25, 0.3]];
-  const sh = new T.Shape(); P.forEach(([x, y], i) => { const X = -(x + y * 0.22) * sc, Y = y * sc; i ? sh.lineTo(X, Y) : sh.moveTo(X, Y); }); return sh;
-}
-function arcShape(r1: number, r2: number, a0: number, a1: number) { const s = new T.Shape(); s.absarc(0, 0, r2, a0, a1, false); s.absarc(0, 0, r1, a1, a0, true); return s; }
-function holeTex(L: number, holes: number[], w: number) {
-  return canvasTex(1024, 256, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 256); g.fillStyle = '#000'; holes.forEach(s => { g.beginPath(); g.ellipse((s / L) * 1024, 128, (0.07 / L) * 1024, (0.07 / w) * 256, 0, 0, Math.PI * 2); g.fill(); }); }, false);
-}
-
 function makeMats(v: Variant) {
   const P = (o: any) => new T.MeshPhysicalMaterial(o), S = (o: any) => new T.MeshStandardMaterial(o);
   const weaveMap = canvasTex(256, 256, weave); weaveMap.wrapS = weaveMap.wrapT = T.RepeatWrapping; weaveMap.repeat.set(9, 1);
   const weaveBump = canvasTex(256, 256, weave, false); weaveBump.wrapS = weaveBump.wrapT = T.RepeatWrapping; weaveBump.repeat.set(9, 1);
   const band = S({ color: v.band, roughness: 0.86, map: weaveMap, bumpMap: weaveBump, bumpScale: 0.45 });
   return {
-    housing: P({ color: v.housing, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4, sheen: 0.35, sheenColor: '#33414a' }),
-    lid: P({ color: v.lid, roughness: 0.46, clearcoat: 0.35, clearcoatRoughness: 0.35, sheen: 0.3, sheenColor: '#3a4a55' }),
+    housing: P({ color: v.housing, roughness: .69, clearcoat: .12, clearcoatRoughness: .58, sheen: .23, sheenColor: '#33414a', flatShading: true }),
+    lid: P({ color: v.lid, roughness: .67, clearcoat: .12, clearcoatRoughness: .55, sheen: .21, sheenColor: '#3a4a55', flatShading: true }),
     housingIn: S({ color: v.housing, roughness: 0.82 }),
     relief: P({ color: '#08090a', roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.2 }),
-    cap: P({ color: '#4d5d66', roughness: 0.3, clearcoat: 1 }),
-    text: S({ color: '#08090a', roughness: 0.5, transparent: true, depthWrite: false }),
-    emblem: S({ color: '#4a4d53', roughness: 0.45, metalness: 0.2 }),
+    emblem: S({ color: '#111820', roughness: .68, metalness: .08 }),
     pcbG: S({ color: '#0c5a45', roughness: 0.5, metalness: 0.05 }),
     pcbR: S({ color: '#5c1626', roughness: 0.5 }),
     gold: S({ color: '#d8ae52', roughness: 0.28, metalness: 1 }),
@@ -187,19 +164,15 @@ function makeMats(v: Variant) {
     steel: S({ color: '#b9bdc3', roughness: 0.26, metalness: 1 }),
     brass: S({ color: '#c9a14b', roughness: 0.3, metalness: 1 }),
     chip: S({ color: '#141518', roughness: 0.38 }),
-    comp: S({ color: '#a98559', roughness: 0.5 }),
-    white: S({ color: '#e7e9ea', roughness: 0.4 }),
     hole: S({ color: '#010101', roughness: 1 }),
     pouch: S({ color: '#c6cad0', roughness: 0.34, metalness: 0.65 }),
     kapton: P({ color: '#d39a1d', roughness: 0.3, clearcoat: 0.6, transparent: true, opacity: 0.92 }),
     carrier: S({ color: '#55585f', roughness: 0.8 }),
     red: S({ color: '#c3262b', roughness: 0.4 }), black: S({ color: '#111', roughness: 0.4 }),
-    glass: P({ color: '#0b1216', roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.55 }),
     lens: P({ color: '#1e2a22', roughness: 0.05, clearcoat: 1 }),
     led: S({ color: '#ff3b3b', emissive: '#ff2424', emissiveIntensity: 1.6 }),
     imu: P({ color: '#30343a', roughness: 0.3, clearcoat: 1, emissive: '#0d2a3a', emissiveIntensity: 0.6 }),
     band,
-    bandHoles: (() => { const m = band.clone(); m.alphaMap = holeTex(4.4, [1.7, 2.1, 2.5, 2.9, 3.3], 1.95); m.alphaTest = 0.5; return m; })(),
   };
 }
 
@@ -207,154 +180,170 @@ type Part = { key: string; obj: any; base: any; baseRot: any; off: any; rot: any
 // Saubere senkrechte Montageachse nur für die Explosionsansicht
 const STACK: Record<string, Vec3> = { lid: [0, 4.35, 0], bat: [0, 3.05, 0], imu: [0, 2.4, 0], xiao: [0, 1.7, 0], max: [0, 0.9, 0], bottom: [0, -0.55, 0], screws: [0, -1.95, 0], bandL: [-0.75, -0.55, 0], bandR: [0.75, -0.55, 0] };
 
-// Maße in 1 Einheit = 10 mm, abgeleitet aus den Renderings (Gehäuse ca. 50 × 31 × 13 mm, Band 20 mm)
-const L = 5.0, WD = 3.1, RC = 0.62, WT = 0.16, HB = 0.85, SX = 2.18, RB = 3.4;
-const SCREWS = [[SX, 0], [-SX, 0]];
+const V2_SCALE = { axis: 3.12, strapY: 0.345, screw: 2.305, usbX: -1.155, usbY: 0.466, usbFront: 1.555 };
+const V2_SOURCE = (window as any).neverrestV2Mesh as ArrayBuffer;
+const V2_GEOMETRY = (() => {
+  const view = new DataView(V2_SOURCE);
+  if (view.getUint32(0, false) !== 0x4e525632) throw new Error('Das V2-Modell ist beschädigt.');
+  let offset = 4;
+  return Array.from({ length: 3 }, (_, part) => {
+    const vertexCount = view.getUint32(offset, true), indexCount = view.getUint32(offset + 4, true);
+    offset += 8;
+    const positions = new Float32Array(V2_SOURCE, offset, vertexCount * 3);
+    offset += positions.byteLength;
+    const indices = new Uint16Array(V2_SOURCE, offset, indexCount);
+    offset += indices.byteLength;
+    const shell: number[] = [], engraving: number[] = [];
+    // The index buffer comes from the three V2 STL meshes in assembly coordinates.
+    // Recessed floor faces receive the same dark finish in every scene.
+    const levels = part === 0 ? [0.042] : part === 1 ? [1.431, 1.451] : [];
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = indices[i], b = indices[i + 1], c = indices[i + 2];
+      const isEngraving = levels.some(level =>
+        [a,b,c].every(vertex => Math.abs(positions[vertex * 3 + 1] - level) < 0.00015));
+      (isEngraving ? engraving : shell).push(a,b,c);
+    }
+    const faces = new Uint16Array(indexCount);
+    faces.set(shell);
+    faces.set(engraving, shell.length);
+    return { positions, faces, shellLength: shell.length };
+  });
+})();
+
+function cadGeometry(part: number) {
+  const { positions, faces, shellLength } = V2_GEOMETRY[part];
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.BufferAttribute(positions, 3));
+  geometry.setIndex(new T.BufferAttribute(faces, 1));
+  geometry.addGroup(0, shellLength, 0);
+  if (shellLength < faces.length) geometry.addGroup(shellLength, faces.length - shellLength, 1);
+  geometry.computeVertexNormals();
+  return geometry;
+}
 
 function buildTracker(v: Variant) {
   const M = makeMats(v);
-  const root = new T.Group(); const inner = new T.Group(); inner.position.y = -0.62; root.add(inner);
+  const root = new T.Group(), inner = new T.Group();
+  inner.position.y = -0.69;
+  root.add(inner);
   const parts: Part[] = [];
   const add = (key: string, obj: any, off: Vec3, delay: number, rot: Vec3 = [0, 0, 0], anchor?: Vec3) => {
     inner.add(obj);
     parts.push({ key, obj, base: obj.position.clone(), baseRot: obj.rotation.clone(), off: new T.Vector3(...off), rot: new T.Vector3(...rot), delay, anchor: anchor && new T.Vector3(...anchor), off2: STACK[key] && new T.Vector3(...STACK[key]) });
   };
-  const flat = (g: any) => { g.rotateY(-Math.PI / 2); return g; }; // Shape-X → Welt-z, Shape-Y → Welt-x
 
-  // ── Gehäuseboden: Schale, vier Bandanstöße, Sensorfenster, Schraubdome, USB-C rechts, N-Emblem hinten
   const bottom = new T.Group();
-  const fs = rr(L - 0.16, WD - 0.16, RC - 0.08);
-  fs.holes.push(rrAt(0.85, 0, 0.78, 0.66, 0.16)); SCREWS.forEach(([x, z]) => fs.holes.push(circ(x, -z, 0.15)));
-  bottom.add(mk(ext(fs, 0.02, 0.08, 6), M.housing));
-  const ws = rr(L - 0.16, WD - 0.16, RC - 0.08); ws.holes.push(rr(L - 2 * WT + 0.16, WD - 2 * WT + 0.16, RC - WT + 0.08, new T.Path()));
-  bottom.add(mk(ext(ws, HB - 0.28, 0.08, 6), M.housing, 0, 0.12, 0));
-  SCREWS.forEach(([x, z]) => { const s = circ(0, 0, 0.18, new T.Shape()); s.holes.push(circ(0, 0, 0.075)); bottom.add(mk(ext(s, 0.34, 0.02, 2, 24), M.housingIn, x, 0.18, z)); });
-  [-1, 1].forEach(sx => [-1, 1].forEach(sz => bottom.add(mk(ext(rr(0.78, 0.42, 0.17), 0.5, 0.07, 5, 20), M.housing, sx * (L / 2 + 0.06), 0.05, sz * 1.24))));
-  const port = new T.ShapeGeometry(rr(0.95, 0.36, 0.17)); bottom.add(mk(port, M.hole, -1.0, 0.46, WD / 2 + 0.004));
-  bottom.add(mk(new T.BoxGeometry(0.6, 0.03, 0.48), M.glass, 0.85, 0.03, 0));
-  const em = new T.Group(); em.position.set(-0.72, -0.012, 0);
-  em.add(mk(flat(ext(nShape(0.95), 0.014, 0)), M.emblem));
-  [[0.35, 1.22], [1.92, 2.79], [3.49, 4.36], [5.06, 5.93]].forEach(([a0, a1]) => em.add(mk(flat(ext(arcShape(0.44, 0.5, a0, a1), 0.014, 0)), M.emblem)));
-  [1, -1].forEach(d => { const c = new T.Shape(); [[-0.08, 0.53], [0, 0.61], [0.08, 0.53], [0.055, 0.51], [0, 0.565], [-0.055, 0.51]].forEach(([x, y], j) => j ? c.lineTo(x, y * d) : c.moveTo(x, y * d)); em.add(mk(flat(ext(c, 0.014, 0)), M.emblem)); });
-  bottom.add(em);
-  add('bottom', bottom, [0, -0.95, 0], 0.04, [0, 0, 0], [0.6, 0.5, WD / 2]);
+  bottom.add(mk(cadGeometry(0), [M.housing, M.emblem]));
+  add('bottom', bottom, [0, -0.95, 0], 0.04, [0,0,0], [0.6,0.5,1.64]);
 
-  // ── Deckel: Block mit weicher Kante, großes Everest-Relief, Schriftzug, zwei Messingeinsätze
   const lid = new T.Group();
-  lid.add(mk(ext(rr(L - 0.06, WD - 0.06, RC - 0.03), 0.22, 0.1, 10), M.lid, 0, HB, 0));
-  lid.add(mk(ext(rr(L - 2 * WT - 0.05, WD - 2 * WT - 0.05, RC - WT), 0.08, 0), M.housingIn, 0, HB - 0.08, 0));
-  const knurl: any[] = []; for (let i = 0; i <= 14; i++) knurl.push(new T.Vector2(i % 2 ? 0.1 : 0.088, i * 0.021)); knurl.unshift(new T.Vector2(0.04, 0)); knurl.push(new T.Vector2(0.04, 0.294));
-  const knurlGeo = new T.LatheGeometry(knurl, 28);
-  SCREWS.forEach(([x, z]) => { lid.add(mk(ext(circ(0, 0, 0.17, new T.Shape()), 0.26, 0), M.housingIn, x, 0.52, z)); lid.add(mk(knurlGeo, M.brass, x, 0.47, z)); });
-  const top = HB + 0.42;
-  lid.add(mk(flat(ext(poly(MTN, 0.033), 0.012, 0.006, 2, 4)), M.relief, 0.42, top - 0.004, 0));
-  lid.add(mk(flat(ext(poly(CAP, 0.033), 0.02, 0.005, 2, 4)), M.cap, 0.42, top - 0.004, 0));
-  const word = canvasTex(1024, 192, g => { g.fillStyle = '#fff'; g.font = '700 128px "Inter Tight", Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; (g as any).letterSpacing = '14px'; g.fillText('NEVERREST', 512, 100); });
-  M.text.map = word; const wordGeo = new T.PlaneGeometry(2.45, 0.46); wordGeo.rotateX(-Math.PI / 2); wordGeo.rotateY(-Math.PI / 2);
-  lid.add(mk(wordGeo, M.text, -0.6, top + 0.002, 0));
-  add('lid', lid, [0, 3.45, 0], 0, [-0.1, 0, 0], [0.5, top, 0.55]);
+  lid.add(mk(cadGeometry(1), [M.lid, M.relief]));
+  const insert = new T.CylinderGeometry(0.172,0.172,0.4,28);
+  for (const sign of [-1,1]) {
+    const x = sign * V2_SCALE.screw;
+    lid.add(mk(insert, M.brass, x, 0.77, 0));
+    lid.add(mk(new T.CircleGeometry(0.096,24).rotateX(Math.PI/2), M.hole, x, 0.569, 0));
+  }
+  add('lid', lid, [0, 3.45, 0], 0, [-0.1,0,0], [0.5,1.485,0.55]);
 
-  // ── 300-mAh-LiPo auf Akkuträger
-  const bat = new T.Group(); bat.position.set(0, 0.64, 0);
-  const cs = rr(3.9, 2.5, 0.35); cs.holes.push(circ(-1.6, 0.8, 0.1), circ(1.6, -0.8, 0.1));
-  bat.add(mk(ext(cs, 0.04, 0.01, 1, 16), M.carrier));
-  bat.add(mk(ext(rr(3.2, 2.2, 0.1), 0.28, 0.04, 3, 12), M.pouch, 0, 0.06, 0));
-  bat.add(mk(new T.BoxGeometry(0.2, 0.37, 2.26), M.kapton, -1.52, 0.245, 0));
-  const tag = canvasTex(512, 160, g => { g.fillStyle = '#41454b'; g.font = '600 44px Inter, sans-serif'; g.fillText('LiPo · 3,7 V · 300 mAh', 24, 70); g.font = '500 30px Inter, sans-serif'; g.fillText('geschützt · Maßannahme', 24, 124); });
-  const tagGeo = new T.PlaneGeometry(1.5, 0.47); tagGeo.rotateX(-Math.PI / 2); tagGeo.rotateY(-Math.PI / 2);
-  bat.add(mk(tagGeo, new T.MeshStandardMaterial({ map: tag, transparent: true, roughness: 0.4, depthWrite: false }), 0.35, 0.402, 0));
-  [[M.red, -0.62], [M.black, -0.76]].forEach(([m, z]: any) => {
-    const c = new T.CatmullRomCurve3([new T.Vector3(-1.62, 0.14, z), new T.Vector3(-1.85, 0.08, z + 0.03), new T.Vector3(-1.95, -0.14, z + 0.02), new T.Vector3(-1.82, -0.26, z)]);
-    bat.add(new T.Mesh(new T.TubeGeometry(c, 24, 0.028, 8), m));
+  const bat = new T.Group();
+  bat.add(mk(cadGeometry(2), [M.carrier, M.carrier]));
+  bat.add(mk(ext(rr(2.15,2.75,0.14),0.57,.02,3,14), M.pouch, 0.87, 0.545, 0));
+  bat.add(mk(new T.BoxGeometry(1.95,0.56,0.20), M.kapton, 0.87, 0.83, -1.275));
+  const tag = canvasTex(512, 160, g => {
+    g.fillStyle = '#28333d'; g.font = '600 45px Inter, sans-serif'; g.fillText('LiPo · 3,7 V · 250 mAh', 22, 68);
+    g.font = '500 29px Inter, sans-serif'; g.fillText('Olimex · geschützt', 22, 124);
   });
-  add('bat', bat, [0, 2.45, 0], 0.07, [0, 0, 0], [0.9, 0.4, 0.5]);
-
-  // ── XIAO nRF52840 Sense, USB-C zeigt nach rechts (+z)
-  const xiao = new T.Group(); xiao.position.set(-1.0, 0.22, 0); xiao.rotation.y = -Math.PI / 2;
-  xiao.add(mk(ext(rr(2.1, 1.75, 0.08), 0.06, 0.01, 1, 8), M.pcbG));
-  for (let i = 0; i < 7; i++) [-1, 1].forEach(s => xiao.add(mk(new T.BoxGeometry(0.15, 0.084, 0.1), M.gold, -0.9 + i * 0.3, 0.04, s * 0.83)));
-  xiao.add(mk(ext(rr(0.95, 1.0, 0.05), 0.09, 0.012, 2, 8), M.silver, -0.25, 0.08, 0));
-  const usb = new T.ExtrudeGeometry(rr(0.9, 0.32, 0.15), { depth: 0.73, bevelEnabled: false, curveSegments: 16 }); usb.rotateY(Math.PI / 2); usb.translate(-0.365, 0, 0);
-  xiao.add(mk(usb, M.silver, 0.82, 0.24, 0));
-  const usbHole = new T.ShapeGeometry(rr(0.7, 0.16, 0.08)); usbHole.rotateY(Math.PI / 2); xiao.add(mk(usbHole, M.hole, 1.188, 0.24, 0));
-  [[0.42, 0.55, 'c'], [0.5, 0.25, 'k'], [0.38, 0.05, 'c'], [-0.88, 0.6, 'k'], [-0.92, -0.55, 'c'], [-0.9, 0.05, 'c'], [0.3, 0.62, 'w'], [0.3, -0.7, 'w']].forEach(([x, z, k]: any) => {
-    const m = k === 'c' ? M.comp : k === 'w' ? M.white : M.chip; xiao.add(mk(new T.BoxGeometry(k === 'k' ? 0.16 : 0.09, 0.05, k === 'k' ? 0.16 : 0.05), m, x, 0.105, z));
+  const tagGeo = new T.PlaneGeometry(1.54,0.47).rotateX(-Math.PI/2).rotateY(-Math.PI/2);
+  bat.add(mk(tagGeo, new T.MeshStandardMaterial({map:tag,transparent:true,roughness:.5,depthWrite:false}), .93,1.138,0));
+  [[M.red, 0], [M.black, 0.09]].forEach(([material, offset]: any) => {
+    const wire = new T.CatmullRomCurve3([
+      new T.Vector3(0.45,0.85,-1.34 + offset), new T.Vector3(0.30,0.84,-1.45 + offset),
+      new T.Vector3(-0.15,0.75,-1.48 + offset), new T.Vector3(-0.63,0.70,-1.19 + offset),
+    ]);
+    bat.add(mk(new T.TubeGeometry(wire,18,0.027,8),material));
   });
-  add('xiao', xiao, [-0.2, 1.1, 0], 0.11, [0, 0, 0], [-0.25, 0.2, 0.15]);
+  add('bat', bat, [0,2.45,0], .07, [0,0,0], [0.87,.90,.48]);
 
-  // ── IMU auf dem XIAO
-  const imu = new T.Group(); imu.position.set(-0.55, 0.3, 0.34); imu.rotation.y = -Math.PI / 2;
-  imu.add(mk(ext(rr(0.3, 0.34, 0.03), 0.04, 0.012, 1, 4), M.imu));
-  imu.add(mk(new T.CylinderGeometry(0.018, 0.018, 0.01, 12), M.white, -0.08, 0.065, -0.1));
-  add('imu', imu, [0.1, 1.75, 0], 0.13, [0, 0, 0], [0, 0.06, 0]);
-
-  // ── MAX30102 über dem Sensorfenster, Optik nach unten
-  const max = new T.Group(); max.position.set(0.85, 0.18, 0);
-  max.add(mk(ext(rr(1.25, 1.1, 0.06), 0.05, 0.01, 1, 8), M.pcbR));
-  for (let i = 0; i < 7; i++) max.add(mk(new T.BoxGeometry(0.1, 0.075, 0.12), M.gold, -0.45 + i * 0.15, 0.035, 0.46));
-  [[-0.3, -0.2], [0.3, -0.25], [0.32, 0.12], [-0.32, 0.15]].forEach(([x, z]) => max.add(mk(new T.BoxGeometry(0.1, 0.05, 0.06), M.comp, x, 0.09, z)));
-  max.add(mk(new T.BoxGeometry(0.2, 0.06, 0.2), M.chip, 0, 0.1, -0.05));
-  max.add(mk(new T.BoxGeometry(0.56, 0.14, 0.3), M.chip, 0, -0.07, 0));
-  max.add(mk(new T.BoxGeometry(0.17, 0.012, 0.17), M.lens, -0.13, -0.142, 0));
-  max.add(mk(new T.BoxGeometry(0.17, 0.012, 0.17), M.led, 0.13, -0.142, 0));
-  add('max', max, [0.4, 0.6, 0.35], 0.16, [0, 0, -0.5], [0, 0.07, 0.3]);
-
-  // ── Zwei Schrauben M2 × 8 von unten
-  const screws = new T.Group();
-  const th: any[] = [new T.Vector2(0.05, 0)]; for (let i = 0; i <= 20; i++) th.push(new T.Vector2(i % 2 ? 0.068 : 0.054, 0.02 + i * 0.037)); th.push(new T.Vector2(0, 0.8));
-  const thGeo = new T.LatheGeometry(th, 20), headGeo = new T.CylinderGeometry(0.12, 0.11, 0.07, 32), slot = new T.BoxGeometry(0.16, 0.02, 0.035);
-  SCREWS.forEach(([x, z]) => {
-    const s = new T.Group(); s.position.set(x, 0, z);
-    s.add(mk(thGeo, M.steel), mk(headGeo, M.steel, 0, -0.035, 0));
-    const a = mk(slot, M.hole, 0, -0.07, 0), b = mk(slot, M.hole, 0, -0.07, 0); b.rotation.y = Math.PI / 2; s.add(a, b); screws.add(s);
-  });
-  add('screws', screws, [0, -2.1, 0], 0.15, [0, 0, 0], [SX, -0.07, 0]);
-
-  // ── Armband: Schließenseite (+x) mit Dornschließe und Schlaufe, Lochseite (−x) mit fünf Löchern und runder Spitze
-  const loop = new T.CylinderGeometry(0.11, 0.11, 1.95, 28), bar = new T.CylinderGeometry(0.032, 0.032, 2.5, 12);
-  loop.rotateX(Math.PI / 2); bar.rotateX(Math.PI / 2);
-  const BY = 0.36;
-  ['bandL', 'bandR'].forEach((key, i) => {
-    const s = i ? 1 : -1, g = new T.Group(); g.position.set(s * (L / 2 + 0.34), BY, 0); if (!i) g.rotation.y = Math.PI;
-    g.add(mk(loop, M.band), mk(bar, M.steel));
-    if (i) {
-      const L1 = 2.6; g.add(mk(bandGeo(L1, RB), M.band, 0.02, 0.06, 0));
-      const ks = rr(2.18, 0.28, 0.1); ks.holes.push(rr(1.99, 0.13, 0.05, new T.Path()));
-      const k = bandAt(L1 - 0.55, RB), keeper = new T.ExtrudeGeometry(ks, { depth: 0.16, bevelEnabled: false, curveSegments: 12 });
-      keeper.translate(0, 0, -0.08); keeper.rotateY(Math.PI / 2);
-      const km = mk(keeper, M.band, k.x + 0.02, k.y + 0.06, 0); km.rotation.z = -k.a; g.add(km);
-      const e = bandAt(L1, RB), bk = new T.Group(); bk.position.set(e.x + 0.02, e.y + 0.06, 0); bk.rotation.z = -e.a;
-      const fr = rr(0.56, 2.3, 0.1); fr.holes.push(rrAt(0.06, 0.55, 0.3, 0.9, 0.06), rrAt(0.06, -0.55, 0.3, 0.9, 0.06));
-      const frm = mk(ext(fr, 0.03, 0.02, 3, 10), M.steel, 0.24, -0.05, 0); bk.add(frm);
-      bk.add(mk(new T.CylinderGeometry(0.11, 0.11, 1.95, 20).rotateX(Math.PI / 2), M.band, -0.02, 0, 0));
-      g.add(bk);
-    } else {
-      const L2 = 4.4, hg = bandGeo(L2, RB, 1.95, 0.1, 0.97);
-      g.add(mk(hg, [M.band, M.band, M.bandHoles, M.bandHoles, M.band, M.band], 0.02, 0.06, 0));
+  const xiao = new T.Group();
+  xiao.add(mk(ext(rr(1.78,2.1,0.08),.125,0),M.pcbG, -1.155,.23,.352));
+  for (let i = 0; i < 7; i++) {
+    for (const x of [-1.952,-.358]) {
+      xiao.add(mk(new T.BoxGeometry(.091,.018,.104), M.gold,x,.356,-.46+i*.242));
     }
-    add(key, g, [s * 1.3, -0.95, 0], 0.2, [0, 0, 0], i ? [1.2, -0.12, 0.7] : [2.6, -1.1, 0.7]);
-  });
+  }
+  xiao.add(mk(ext(rr(1.03,1.08,.070),.13,.01,2,8),M.silver,-1.23,.355,.11));
+  const socketFront = rr(.878,.39,.115);
+  const socket = new T.ExtrudeGeometry(socketFront,{depth:.67,bevelEnabled:false,curveSegments:18});
+  xiao.add(mk(socket,M.silver,V2_SCALE.usbX,V2_SCALE.usbY,V2_SCALE.usbFront-.67));
+  xiao.add(mk(new T.ShapeGeometry(rr(.735,.242,.085)),M.hole,V2_SCALE.usbX,V2_SCALE.usbY,V2_SCALE.usbFront+.001));
+  xiao.add(mk(new T.BoxGeometry(.57,.043,.012),M.housingIn,V2_SCALE.usbX,V2_SCALE.usbY,V2_SCALE.usbFront+.004));
+  add('xiao', xiao, [-.2,1.1,0], .11, [0,0,0], [-1.15,.42,.52]);
+
+  const imu = new T.Group();
+  imu.add(mk(ext(rr(.28,.29,.02),.06,.01,1,6),M.imu,-.61,.355,.58));
+  add('imu', imu, [.10,1.75,0], .13, [0,0,0], [-.61,.42,.58]);
+
+  const max = new T.Group();
+  max.add(mk(ext(rr(1.80,2.20,.055),.105,0),M.pcbR,.87,.13,0));
+  for (const z of [-.97,.97]) for (let i = 0; i < 6; i++) {
+    max.add(mk(new T.BoxGeometry(.09,.013,.087),M.gold,.23+.252*i,.235,z));
+  }
+  max.add(mk(new T.BoxGeometry(.325,.081,.56),M.chip,.87,.0895,0));
+  max.add(mk(new T.BoxGeometry(.145,.006,.15),M.lens,.87,.049,-.13));
+  max.add(mk(new T.BoxGeometry(.145,.006,.15),M.led,.87,.049,.10));
+  max.add(mk(new T.BoxGeometry(.3,.06,.33),M.chip,.94,.265,.27));
+  add('max', max, [.4,.6,.35], .16, [0,0,-.5], [.87,.14,.3]);
+
+  const screws = new T.Group();
+  const head = new T.CylinderGeometry(.19,.19,.20,32);
+  const shank = new T.CylinderGeometry(.099,.099,.80,18);
+  const recess = new T.CircleGeometry(.084,6).rotateX(Math.PI/2);
+  for (const sign of [-1,1]) {
+    const x = sign * V2_SCALE.screw;
+    screws.add(mk(head,M.steel,x,.12,0),mk(shank,M.steel,x,.62,0),mk(recess,M.hole,x,.019,0));
+  }
+  add('screws', screws, [0,-2.1,0], .15, [0,0,0], [V2_SCALE.screw,.020,0]);
+
+  const sleeve = new T.CylinderGeometry(.178,.178,1.985,28).rotateX(Math.PI/2);
+  const bar = new T.CylinderGeometry(.04,.04,2.24,16).rotateX(Math.PI/2);
+  for (const sign of [-1,1]) {
+    const strap = new T.Group();
+    strap.position.set(sign * V2_SCALE.axis,V2_SCALE.strapY,0);
+    strap.rotation.y = sign < 0 ? Math.PI : 0;
+    const length = sign > 0 ? 2.55 : 4.30, radius = 4.15;
+    strap.add(mk(sleeve,M.band),mk(bar,M.steel),mk(bandGeo(length,radius,1.985,.183,.32),M.band));
+    if (sign > 0) {
+      const e = bandAt(length,radius), loop = new T.Group();
+      loop.position.set(e.x,e.y,0);
+      loop.rotation.z = -e.a;
+      for (const z of [-.96,.96]) loop.add(mk(new T.BoxGeometry(.38,.15,.13),M.housingIn,.03,.005,z));
+      for (const x of [-.13,.20]) loop.add(mk(new T.BoxGeometry(.14,.15,2.06),M.housingIn,x,.005,0));
+      strap.add(loop);
+    }
+    const key = sign > 0 ? 'bandR' : 'bandL';
+    add(key, strap, [sign*1.3,-.95,0], .20, [0,0,0], [1.0,-.12,.7]);
+  }
 
   return {
-    root, parts, M,
-    setVariant(v: Variant) { M.housing.color.set(v.housing); M.housingIn.color.set(v.housing); M.lid.color.set(v.lid); M.band.color.set(v.band); M.bandHoles.color.set(v.band); },
+    root, parts, M, inner,
+    setVariant(v: Variant) { M.housing.color.set(v.housing); M.housingIn.color.set(v.housing); M.lid.color.set(v.lid); M.band.color.set(v.band); },
     setExplode(e: number, stack = false) {
       parts.forEach(p => {
         const k = ease(clamp((e - p.delay) / 0.78)), r = stack ? 0 : k;
-        p.obj.position.copy(p.base).addScaledVector(stack && p.off2 ? p.off2 : p.off, k);
-        p.obj.rotation.set(p.baseRot.x + p.rot.x * r, p.baseRot.y + p.rot.y * r, p.baseRot.z + p.rot.z * r);
+        p.obj.position.copy(p.base).addScaledVector(stack && p.off2 ? p.off2 : p.off,k);
+        p.obj.rotation.set(p.baseRot.x+p.rot.x*r,p.baseRot.y+p.rot.y*r,p.baseRot.z+p.rot.z*r);
       });
     },
-    refreshText() { (word as any).redraw(); (tag as any).redraw(); },
-    inner,
-    enableXray() { [M.housing, M.lid, M.housingIn, M.band, M.bandHoles, M.relief, M.cap, M.text, M.emblem, M.pouch, M.carrier, M.kapton].forEach((m: any) => { m.transparent = true; m.needsUpdate = true; }); },
-    setBatAlpha(a: number) { [M.pouch, M.carrier].forEach((m: any) => { m.opacity = a; m.depthWrite = a > 0.6; }); M.kapton.opacity = 0.92 * a; },
-    setXray(k: number) { [M.housing, M.lid, M.housingIn, M.band, M.bandHoles, M.relief, M.cap, M.text, M.emblem].forEach((m: any) => { m.opacity = 1 - 0.86 * k; m.depthWrite = k < 0.4; }); },
+    refreshText() { (tag as any).redraw(); },
+    enableXray() { [M.housing,M.lid,M.housingIn,M.band,M.relief,M.emblem,M.pouch,M.carrier,M.kapton].forEach((m: any) => { m.transparent = true; m.needsUpdate = true; }); },
+    setBatAlpha(a: number) { [M.pouch,M.carrier].forEach((m: any) => { m.opacity = a; m.depthWrite = a > 0.6; }); M.kapton.opacity = .92*a; },
+    setXray(k: number) { [M.housing,M.lid,M.housingIn,M.band,M.relief,M.emblem].forEach((m: any) => { m.opacity = 1 - .86*k; m.depthWrite = k < .4; }); },
     glow(g: { max?: number; imu?: number; bat?: number; xiao?: number }) {
-      M.led.emissiveIntensity = 1.6 + (g.max || 0) * 7; M.pcbR.emissive.set('#ff3344'); M.pcbR.emissiveIntensity = (g.max || 0) * 0.55;
-      M.imu.emissive.set('#9edcff'); M.imu.emissiveIntensity = 0.4 + (g.imu || 0) * 3.5;
-      M.pouch.emissive.set('#5fbcef'); M.pouch.emissiveIntensity = (g.bat || 0) * 0.55;
-      M.pcbG.emissive.set('#9edcff'); M.pcbG.emissiveIntensity = (g.xiao || 0) * 0.35;
+      M.led.emissiveIntensity = 1.6 + (g.max || 0) * 7; M.pcbR.emissive.set('#ff3344'); M.pcbR.emissiveIntensity = (g.max || 0) * .55;
+      M.imu.emissive.set('#9edcff'); M.imu.emissiveIntensity = .4 + (g.imu || 0) * 3.5;
+      M.pouch.emissive.set('#5fbcef'); M.pouch.emissiveIntensity = (g.bat || 0) * .55;
+      M.pcbG.emissive.set('#9edcff'); M.pcbG.emissiveIntensity = (g.xiao || 0) * .35;
     },
   };
 }
@@ -560,31 +549,61 @@ function Statement() {
 
 // ───────────────────────── 360° design ─────────────────────────
 const TURN = [
-  { t: 'Vorderseite', s: 'Summit on your wrist.', d: 'Großes Everest-Relief und NEVERREST-Schriftzug auf dem Deckel. Kein Display, keine Ablenkung.', yaw: Math.PI / 2, tilt: 1.25, fit: [7.5, 11.5] },
-  { t: 'Rechte Seite', s: 'Charge and go.', d: 'Der USB-C-Anschluss sitzt in der rechten Flanke. Vier Bandanstöße halten das 20-mm-Armband über zwei Federstege.', yaw: 0, tilt: 0.16, fit: [11, 6] },
-  { t: 'Rückseite', s: 'Close to the skin.', d: 'Sensorfenster für den optischen Pulssensor, N-Emblem und zwei Schrauben, über die sich das Gehäuse öffnen lässt.', yaw: -Math.PI / 2, tilt: -1.3, fit: [7.5, 11.5] },
+  { t: 'Vorderseite', s: 'Summit on your wrist.', d: 'Großes Everest-Relief und NEVERREST-Schriftzug auf dem Deckel. Kein Display, keine Ablenkung.', yaw: Math.PI / 2, tilt: 1.25, fit: [7.5, 11.5], image: './assets/v2-top.png' },
+  { t: 'Rechte Seite', s: 'Charge and go.', d: 'Der USB-C-Anschluss sitzt in der rechten Flanke. Vier Bandanstöße halten das 20-mm-Armband über zwei Federstege.', yaw: 0, tilt: 0.16, fit: [11, 6], image: './assets/v2-usb.png' },
+  { t: 'Rückseite', s: 'Close to the skin.', d: 'Sensorfenster für den optischen Pulssensor, N-Emblem und zwei Schrauben, über die sich das Gehäuse öffnen lässt.', yaw: -Math.PI / 2, tilt: -1.3, fit: [7.5, 11.5], image: './assets/v2-rear.png' },
 ];
 function Turntable() {
   const sec = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLDivElement>(null);
   const [idx, setIdx] = useState(0);
+  const [canvasReady, setCanvasReady] = useState(false);
   useEffect(() => {
-    const st = new Stage(cv.current!, VARIANTS[0], [7.5, 11.5]); st.shadow.visible = false; st.camY = 0.4; let last = -1;
-    st.onFrame = (t) => {
-      const r = sec.current!.getBoundingClientRect(); const p = clamp(-r.top / (r.height - innerHeight));
-      const x = p * (TURN.length - 1), i = Math.min(TURN.length - 2, Math.floor(x)), f = ease(clamp((x - i - 0.25) / 0.5));
-      const A = TURN[i], B = TURN[i + 1], R = st.tr.root;
-      R.rotation.y = lerp(A.yaw, B.yaw, f); R.rotation.x = lerp(A.tilt, B.tilt, f);
-      R.position.y = REDUCED ? 0 : Math.sin(t * 0.0012) * 0.06;
-      const mob = st.w < 760; st.fit = [lerp(A.fit[0], B.fit[0], f) * (mob ? 0.82 : 1.05), lerp(A.fit[1], B.fit[1], f) * (mob ? 0.95 : 1)];
+    const section = sec.current!, canvas = cv.current!;
+    let progress = 0, last = -1, rendered = false;
+    const updateProgress = () => {
+      const bounds = section.getBoundingClientRect();
+      const span = bounds.height - section.firstElementChild!.getBoundingClientRect().height;
+      const p = clamp(-bounds.top / Math.max(1, span));
+      progress = p * (TURN.length - 1);
       if (bar.current) bar.current.style.transform = `scaleY(${p})`;
-      const n = Math.round(x); if (n !== last) { last = n; setIdx(n); }
+      const n = Math.round(progress);
+      if (n !== last) { last = n; setIdx(n); }
     };
-    return () => st.dispose();
+    const showStill = () => { rendered = false; setCanvasReady(false); };
+    let stage: Stage | undefined;
+    try {
+      const st = stage = new Stage(canvas, VARIANTS[0], [7.5, 11.5]);
+      st.shadow.visible = false;
+      st.camY = 0.4;
+      st.onFrame = (t) => {
+        const i = Math.min(TURN.length - 2, Math.floor(progress));
+        const f = ease(clamp((progress - i - 0.25) / 0.5));
+        const A = TURN[i], B = TURN[i + 1], R = st.tr.root;
+        R.rotation.y = lerp(A.yaw, B.yaw, f); R.rotation.x = lerp(A.tilt, B.tilt, f);
+        R.position.y = REDUCED ? 0 : Math.sin(t * 0.0012) * 0.06;
+        const mob = st.w < 760; st.fit = [lerp(A.fit[0], B.fit[0], f) * (mob ? 0.82 : 1.05), lerp(A.fit[1], B.fit[1], f) * (mob ? 0.95 : 1)];
+      };
+      st.scene.onAfterRender = () => {
+        if (!rendered && !st.r.getContext().isContextLost()) { rendered = true; setCanvasReady(true); }
+      };
+    } catch (error) {
+      console.warn('Die 3D-Rundumansicht konnte nicht starten.', error);
+    }
+    updateProgress();
+    addEventListener('scroll', updateProgress, { passive: true });
+    addEventListener('resize', updateProgress);
+    canvas.addEventListener('webglcontextlost', showStill);
+    return () => {
+      removeEventListener('scroll', updateProgress);
+      removeEventListener('resize', updateProgress);
+      canvas.removeEventListener('webglcontextlost', showStill);
+      stage?.dispose();
+    };
   }, []);
   const T0 = TURN[idx];
   return (
     <section id="design" ref={sec} className="relative" style={{ height: '320vh' }} aria-label="Design rundum">
-      <div className="sticky top-0 h-[100svh] overflow-hidden grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div className="sticky top-0 h-[100svh] overflow-hidden grid grid-rows-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(45% 55% at 65% 55%, rgba(120,195,240,.13), transparent 70%)' }} />
         <div className="relative z-10 order-2 md:order-1 self-end md:self-center px-5 sm:px-10 lg:pl-[max(5vw,40px)] pb-10 md:pb-0 flex gap-6">
           <div className="hidden md:block w-[2px] h-48 bg-white/10 rounded self-center"><div ref={bar} className="w-full h-full bg-ice origin-top" style={{ transform: 'scaleY(0)' }} /></div>
@@ -596,7 +615,10 @@ function Turntable() {
             </motion.div></AnimatePresence>
           </div>
         </div>
-        <canvas ref={cv} className="absolute md:relative inset-0 md:inset-auto w-full h-full order-1 md:order-2" aria-label="3D-Ansicht: Vorderseite, Seite und Rückseite" />
+        <div className="absolute inset-0 md:relative md:inset-auto min-h-0 order-1 md:order-2">
+          {!canvasReady && <img src={T0.image} alt={`NEVERREST · ${T0.t}`} className="absolute inset-0 w-full h-full object-contain pb-36 md:pb-0" />}
+          <canvas ref={cv} className="absolute inset-0 w-full h-full" style={{ visibility: canvasReady ? 'visible' : 'hidden' }} aria-hidden={!canvasReady} aria-label="3D-Ansicht: Vorderseite, Seite und Rückseite" />
+        </div>
       </div>
     </section>
   );
@@ -689,10 +711,10 @@ function Inside() {
     const tr = st.tr; tr.enableXray(); const inner = tr.inner;
     const add = (m: any) => { inner.add(m); return m; };
     const cone = add(new T.Mesh(new T.ConeGeometry(0.75, 2.4, 40, 1, true), new T.MeshBasicMaterial({ color: '#ff3040', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })));
-    cone.position.set(0.85, -1.2, 0);
+    cone.position.set(0.87, -1.2, 0);
     const cone2 = add(new T.Mesh(new T.ConeGeometry(0.45, 1.8, 40, 1, true), new T.MeshBasicMaterial({ color: '#ff8090', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })));
-    cone2.position.set(0.85, -0.9, 0);
-    const imuPos = new T.Vector3(-0.55, 0.33, 0.34), axes: any[] = [];
+    cone2.position.set(0.87, -0.9, 0);
+    const imuPos = new T.Vector3(-0.61, 0.42, 0.58), axes: any[] = [];
     [[1, 0, 0, '#ffffff'], [0, 1, 0, '#9edcff'], [0, 0, 1, '#6cc4f2']].forEach(([x, y, z, c]: any) => { const a = new T.ArrowHelper(new T.Vector3(x, y, z), imuPos, 2.4, c, 0.28, 0.16); a.line.material.transparent = true; a.cone.material.transparent = true; axes.push(add(a)); });
     const rings = [0, 1, 2].map(() => { const g = new T.TorusGeometry(1, 0.025, 8, 96); g.rotateX(Math.PI / 2); const m = add(new T.Mesh(g, new T.MeshBasicMaterial({ color: '#9edcff', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }))); m.position.set(-1.0, 0.45, 0); return m; });
     let last = -1, steps = 7980;
@@ -1674,8 +1696,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   const bar = document.getElementById('bootbar'), txt = document.getElementById('boottxt'), boot = document.getElementById('boot');
   let done = 0, failed = false;
   const fail = (m) => { failed = true; txt.style.color = '#ff9b9b'; txt.textContent = m; };
-  const start = () => {
+  const start = async () => {
     try {
+      const mesh = await fetch(new URL('./assets/passform-v2.nrmesh', location.href));
+      if (!mesh.ok) throw new Error('Das V2-Modell konnte nicht geladen werden.');
+      window.neverrestV2Mesh = await mesh.arrayBuffer();
       txt.textContent = 'Website wird kompiliert …';
       const src = document.getElementById('app-src').textContent;
       const out = Babel.transform(src, { filename: 'app.tsx', presets: [['typescript', { isTSX: true, allExtensions: true }], ['react', { runtime: 'classic' }]] }).code;
